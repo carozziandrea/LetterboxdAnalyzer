@@ -1,0 +1,38 @@
+package com.andrea.letterboxdanalyzer.model;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class WatchedEntryTest {
+
+    @Test
+    void shouldCreateWatchedEntryWithValidValues() {
+        LocalDate watchedDate = LocalDate.of(2024, 3, 10);
+
+        WatchedEntry entry = new WatchedEntry("La La Land", 2016, watchedDate);
+
+        assertThat(entry.getTitle()).isEqualTo("La La Land");
+        assertThat(entry.getReleaseYear()).isEqualTo(2016);
+        assertThat(entry.getWatchedDate()).isEqualTo(watchedDate);
+    }
+
+    @Test
+    void shouldRejectNullTitle() {
+        LocalDate watchedDate = LocalDate.of(2024, 3, 10);
+
+        assertThatThrownBy(() -> new WatchedEntry(null, 2016, watchedDate))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("title must not be null");
+    }
+
+    @Test
+    void shouldRejectNullWatchedDate() {
+        assertThatThrownBy(() -> new WatchedEntry("La La Land", 2016, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("watchedDate must not be null");
+    }
+}
