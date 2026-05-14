@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Letterboxd Export</title>
+</head>
+<body>
+<h1>Upload your Letterboxd export</h1>
+
+<p>Upload the ZIP file exported from Letterboxd. The application will extract and analyze the CSV files it needs.</p>
+
+<form>
+    <div>
+        <label for="letterboxdZip">Letterboxd export ZIP</label>
+        <input id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip">
+    </div>
+
+    <button type="submit">Analyze</button>
+</form>
+</body>
+</html>
