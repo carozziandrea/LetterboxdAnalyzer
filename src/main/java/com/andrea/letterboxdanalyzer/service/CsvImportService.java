@@ -6,6 +6,7 @@ import com.andrea.letterboxdanalyzer.parser.WatchedCsvParser;
 import com.andrea.letterboxdanalyzer.parser.WatchlistCsvParser;
 
 import java.io.Reader;
+import java.io.StringReader;
 
 public class CsvImportService {
 
@@ -34,4 +35,13 @@ public class CsvImportService {
                 watchlistCsvParser.parse(watchlistReader)
         );
     }
+
+    public LetterboxdDataset importDataset(LetterboxdExportPayload payload) {
+        Reader diaryReader = new StringReader(payload.getDiaryCsv());
+        Reader ratingsReader = new StringReader(payload.getRatingsCsv());
+        Reader watchlistReader = new StringReader(payload.getWatchlistCsv());
+
+        return importDataset(diaryReader, ratingsReader, watchlistReader);
+    }
+
 }

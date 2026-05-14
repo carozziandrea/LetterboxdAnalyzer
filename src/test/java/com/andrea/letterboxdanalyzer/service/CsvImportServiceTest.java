@@ -58,6 +58,36 @@ class CsvImportServiceTest {
                 .hasMessage("watched CSV row is incomplete");
     }
 
+    @Test
+    void shouldImportWholeDatasetFromExportPayload() {
+        LetterboxdExportPayload payload = new LetterboxdExportPayload(
+                """
+                Name,Year,Watched Date
+                La Haine,1995,2024-02-10
+                Drive,2011,2024-03-01
+                Perfect Blue,1997,2024-03-15
+                """,
+                """
+                Name,Year,Rating
+                La Haine,1995,4.5
+                Drive,2011,4.0
+                Perfect Blue,1997,5.0
+                """,
+                """
+                Name,Year,Added Date
+                "Paris, Texas",1984,2024-01-20
+                Chungking Express,1994,2024-02-01
+                The Insider,1999,2024-02-28
+                """
+        );
+
+        LetterboxdDataset dataset = service.importDataset(payload);
+
+        assertThat(dataset.getWatchedEntries()).hasSize(3);
+        assertThat(dataset.getRatingEntries()).hasSize(3);
+        assertThat(dataset.getWatchlistEntries()).hasSize(3);
+    }
+
     private Reader fixtureReader(String path) {
         return new InputStreamReader(
                 java.util.Objects.requireNonNull(getClass().getResourceAsStream(path)),
