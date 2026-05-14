@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -201,5 +202,177 @@ class StatsServiceTest {
         assertThat(watchedBySeason).isEmpty();
     }
 
+    @Test
+    void shouldCountWatchlistEntriesByAddedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(),
+                List.of(
+                        new WatchlistEntry("The Nest", 2020, LocalDate.of(2021, 8, 8)),
+                        new WatchlistEntry("Decision to Leave", 2022, LocalDate.of(2023, 4, 12)),
+                        new WatchlistEntry("A Hidden Life", 2019, LocalDate.of(2023, 9, 1))
+                )
+        );
+
+        Map<Integer, Long> watchlistByYear = statsService.countWatchlistByAddedYear(dataset);
+
+        assertThat(watchlistByYear).containsExactly(
+                Map.entry(2021, 1L),
+                Map.entry(2023, 2L)
+        );
+    }
+
+    @Test
+    void shouldFindOldestWatchlistEntries() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(),
+                List.of(
+                        new WatchlistEntry("Newest", 2023, LocalDate.of(2024, 1, 10)),
+                        new WatchlistEntry("Oldest", 2020, LocalDate.of(2021, 8, 8)),
+                        new WatchlistEntry("Middle", 2022, LocalDate.of(2023, 4, 12))
+                )
+        );
+
+        List<WatchlistEntry> oldestEntries = statsService.findOldestWatchlistEntries(dataset, 2);
+
+        assertThat(oldestEntries).extracting(WatchlistEntry::getTitle)
+                .containsExactly("Oldest", "Middle");
+    }
+
+    @Test
+    void shouldCountWatchlistEntriesOlderThanThreshold() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(),
+                List.of(
+                        new WatchlistEntry("The Nest", 2020, LocalDate.of(2021, 8, 8)),
+                        new WatchlistEntry("Decision to Leave", 2022, LocalDate.of(2023, 4, 12)),
+                        new WatchlistEntry("Recent", 2024, LocalDate.of(2025, 3, 1))
+                )
+        );
+
+        long olderThanTwoYears = statsService.countWatchlistEntriesOlderThan(dataset, 2, LocalDate.of(2026, 5, 14));
+
+        assertThat(olderThanTwoYears).isEqualTo(2);
+    }
+
+    @Test
+    void shouldAverageRatingsByWatchedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 3, 1)),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2025, 1, 5))
+                ),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.0),
+                        new RatingEntry("Drive", 2011, 5.0),
+                        new RatingEntry("Perfect Blue", 1997, 4.5)
+                ),
+                List.of()
+        );
+
+        Map<Integer, Double> averagesByYear = statsService.averageRatingByWatchedYear(dataset);
+
+        assertThat(averagesByYear).containsExactly(
+                Map.entry(2024, 4.5),
+                Map.entry(2025, 4.5)
+        );
+    }
+
+    @Test
+    void shouldCalculatePercentageOfRatingsAtLeastThreshold() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.5),
+                        new RatingEntry("Drive", 2011, 4.0),
+                        new RatingEntry("Perfect Blue", 1997, 3.5),
+                        new RatingEntry("Heat", 1995, 5.0)
+                ),
+                List.of()
+        );
+
+        double percentage = statsService.percentageOfRatingsAtLeast(dataset, 4.0);
+
+        assertThat(percentage).isEqualTo(75.0);
+    }
+
+    @Test
+    void shouldFindMostWatchedMonth() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 1)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 3, 3))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Map.Entry<YearMonth, Long>> mostWatchedMonth = statsService.findMostWatchedMonth(dataset);
+
+        assertThat(mostWatchedMonth).isPresent();
+        assertThat(mostWatchedMonth.get().getKey()).isEqualTo(YearMonth.of(2024, 2));
+        assertThat(mostWatchedMonth.get().getValue()).isEqualTo(2);
+    }
+
+    @Test
+    void shouldFindFavoriteDayOfWeek() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 19)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 14))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Map.Entry<DayOfWeek, Long>> favoriteDayOfWeek = statsService.findFavoriteDayOfWeek(dataset);
+
+        assertThat(favoriteDayOfWeek).isPresent();
+        assertThat(favoriteDayOfWeek.get().getKey()).isEqualTo(DayOfWeek.MONDAY);
+        assertThat(favoriteDayOfWeek.get().getValue()).isEqualTo(2L);
+    }
+
+    @Test
+    void shouldFindLongestWatchedStreakAcrossDistinctDates() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Five", 2004, LocalDate.of(2024, 2, 15))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        int longestStreak = statsService.findLongestWatchedStreak(dataset);
+
+        assertThat(longestStreak).isEqualTo(3);
+    }
+
+    @Test
+    void shouldCountRewatchesAndTaggedEntriesAndFindMostUsedTag() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10), true, List.of("favorite", "rewatch")),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11), false, List.of("favorite")),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12), true, List.of())
+                ),
+                List.of(),
+                List.of()
+        );
+
+        assertThat(statsService.countRewatches(dataset)).isEqualTo(2);
+        assertThat(statsService.countTaggedDiaryEntries(dataset)).isEqualTo(2);
+        assertThat(statsService.findMostUsedTag(dataset)).isPresent();
+        assertThat(statsService.findMostUsedTag(dataset).get().getKey()).isEqualTo("favorite");
+        assertThat(statsService.findMostUsedTag(dataset).get().getValue()).isEqualTo(2L);
+    }
 
 }

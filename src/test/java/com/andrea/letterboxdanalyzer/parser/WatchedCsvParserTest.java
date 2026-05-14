@@ -24,9 +24,25 @@ class WatchedCsvParserTest {
             assertThat(entries.get(0).getTitle()).isEqualTo("A Quiet Place");
             assertThat(entries.get(0).getReleaseYear()).isEqualTo(2018);
             assertThat(entries.get(0).getWatchedDate()).hasToString("2019-01-14");
+            assertThat(entries.get(0).isRewatch()).isFalse();
+            assertThat(entries.get(0).getTags()).isEmpty();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Test
+    void shouldParseRewatchAndTagsFromDiaryCsv() {
+        String csv = """
+                Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date
+                2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,Yes,"rewatch, horror night",2019-01-14
+                """;
+
+        List<WatchedEntry> entries = parser.parse(new java.io.StringReader(csv));
+
+        assertThat(entries).hasSize(1);
+        assertThat(entries.getFirst().isRewatch()).isTrue();
+        assertThat(entries.getFirst().getTags()).containsExactly("rewatch", "horror night");
     }
 
     @Test

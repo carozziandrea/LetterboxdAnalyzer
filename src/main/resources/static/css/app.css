@@ -123,6 +123,7 @@ code {
 
 .upload-panel,
 .chart-panel,
+.detail-panel,
 .sidebar-note,
 .insight-ledger {
     padding: 26px;
@@ -290,11 +291,12 @@ code {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .chart-panel-wide,
-.insight-ledger {
+.insight-ledger,
+.detail-collection {
     grid-column: 1 / -1;
 }
 
@@ -332,6 +334,73 @@ canvas {
     border-radius: 10px;
 }
 
+.detail-panel h3 {
+    margin: 20px 0 8px;
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.detail-collection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.detail-card {
+    height: 100%;
+    padding: 24px;
+}
+
+.detail-card h3 {
+    margin: 18px 0 8px;
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+.detail-stats {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.detail-stats div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.detail-stats div:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.detail-stats dt {
+    color: var(--muted);
+}
+
+.detail-stats dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.compact-list {
+    margin-top: 10px;
+    line-height: 1.55;
+}
+
+.compact-list li + li {
+    margin-top: 4px;
+}
+
+.empty-note {
+    list-style: none;
+    margin-left: -18px;
+    color: var(--muted);
+    font-style: italic;
+}
+
 .ledger-item {
     padding: 18px 0;
     border-top: 1px solid var(--line);
@@ -356,7 +425,8 @@ canvas {
 @media (max-width: 960px) {
     .masthead,
     .upload-editorial-layout,
-    .report-grid {
+    .report-grid,
+    .detail-collection {
         grid-template-columns: 1fr;
     }
 

@@ -92,9 +92,19 @@
         </article>
 
         <section class="insight-ledger">
+            <article class="ledger-item" th:if="${watchlistBacklogInsight != null}">
+                <p class="section-kicker" th:text="${watchlistBacklogInsight.title}">Watchlist Backlog</p>
+                <p th:text="${watchlistBacklogInsight.description}">Insight description</p>
+            </article>
+
             <article class="ledger-item" th:if="${watchlistShameInsight != null}">
                 <p class="section-kicker" th:text="${watchlistShameInsight.title}">Watchlist Shame</p>
                 <p th:text="${watchlistShameInsight.description}">Insight description</p>
+            </article>
+
+            <article class="ledger-item" th:if="${ratingBehaviorInsight != null}">
+                <p class="section-kicker" th:text="${ratingBehaviorInsight.title}">Rating Behavior</p>
+                <p th:text="${ratingBehaviorInsight.description}">Insight description</p>
             </article>
 
             <article class="ledger-item" th:if="${personalRatingAverageInsight != null}">
@@ -105,6 +115,130 @@
             <article class="ledger-item" th:if="${bestRatedYearInsight != null}">
                 <p class="section-kicker" th:text="${bestRatedYearInsight.title}">Best Rated Year</p>
                 <p th:text="${bestRatedYearInsight.description}">Insight description</p>
+            </article>
+
+            <article class="ledger-item" th:if="${viewingCadenceInsight != null}">
+                <p class="section-kicker" th:text="${viewingCadenceInsight.title}">Viewing Cadence</p>
+                <p th:text="${viewingCadenceInsight.description}">Insight description</p>
+            </article>
+
+            <article class="ledger-item" th:if="${rewatchInsight != null}">
+                <p class="section-kicker" th:text="${rewatchInsight.title}">Rewatch Habit</p>
+                <p th:text="${rewatchInsight.description}">Insight description</p>
+            </article>
+        </section>
+
+        <section class="detail-collection">
+            <article class="panel detail-card">
+                <div class="section-head">
+                    <p class="section-kicker">Watchlist depth</p>
+                    <h2>Backlog age</h2>
+                </div>
+
+                <dl class="detail-stats">
+                    <div>
+                        <dt>Older than 1 year</dt>
+                        <dd th:text="${watchlistOlderThanOneYear != null ? watchlistOlderThanOneYear : 0}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Older than 2 years</dt>
+                        <dd th:text="${watchlistOlderThanTwoYears != null ? watchlistOlderThanTwoYears : 0}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Older than 3 years</dt>
+                        <dd th:text="${watchlistOlderThanThreeYears != null ? watchlistOlderThanThreeYears : 0}">0</dd>
+                    </div>
+                </dl>
+
+                <h3>Oldest entries</h3>
+                <ul class="fallback-list compact-list">
+                    <li th:each="entry : ${oldestWatchlistEntries}"
+                        th:text="${entry.title} + ' (' + ${entry.releaseYear} + ') - ' + ${#temporals.format(entry.addedDate, 'MMMM dd, yyyy')}">
+                        The Nest (2020) - August 08, 2021
+                    </li>
+                    <li th:if="${oldestWatchlistEntries == null or #lists.isEmpty(oldestWatchlistEntries)}" class="empty-note">
+                        No watchlist backlog yet.
+                    </li>
+                </ul>
+
+                <h3>Added by year</h3>
+                <ul class="fallback-list compact-list">
+                    <li th:each="entry : ${watchlistByYear}"
+                        th:text="${entry.key} + ': ' + ${entry.value}">
+                        2023: 4
+                    </li>
+                    <li th:if="${watchlistByYear == null or #maps.isEmpty(watchlistByYear)}" class="empty-note">
+                        No watchlist year breakdown yet.
+                    </li>
+                </ul>
+            </article>
+
+            <article class="panel detail-card">
+                <div class="section-head">
+                    <p class="section-kicker">Rating behavior</p>
+                    <h2>How you rate</h2>
+                </div>
+
+                <dl class="detail-stats">
+                    <div>
+                        <dt>Ratings at 4.0+</dt>
+                        <dd th:text="${highRatingPercentage != null ? highRatingPercentage : '0%'}">0%</dd>
+                    </div>
+                </dl>
+
+                <h3>Average by watched year</h3>
+                <ul class="fallback-list compact-list">
+                    <li th:each="entry : ${averageRatingByYear}" th:text="${entry}">
+                        2024: 4.2 stars
+                    </li>
+                    <li th:if="${averageRatingByYear == null or #lists.isEmpty(averageRatingByYear)}" class="empty-note">
+                        Not enough rated diary data yet.
+                    </li>
+                </ul>
+            </article>
+
+            <article class="panel detail-card">
+                <div class="section-head">
+                    <p class="section-kicker">Viewing cadence</p>
+                    <h2>How your diary moves</h2>
+                </div>
+
+                <dl class="detail-stats">
+                    <div>
+                        <dt>Busiest month</dt>
+                        <dd th:text="${mostWatchedMonth != null ? mostWatchedMonth : 'No viewing data'}">February 2024 (6 films)</dd>
+                    </div>
+                    <div>
+                        <dt>Favorite day</dt>
+                        <dd th:text="${favoriteDayOfWeek != null ? favoriteDayOfWeek : 'No viewing data'}">Sunday (10 entries)</dd>
+                    </div>
+                    <div>
+                        <dt>Longest streak</dt>
+                        <dd th:text="${longestWatchedStreak != null ? longestWatchedStreak + ' days' : 'No viewing data'}">3 days</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="panel detail-card">
+                <div class="section-head">
+                    <p class="section-kicker">Diary details</p>
+                    <h2>Rewatch and tags</h2>
+                </div>
+
+                <dl class="detail-stats">
+                    <div>
+                        <dt>Rewatches logged</dt>
+                        <dd th:text="${rewatchCount != null ? rewatchCount : 0}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Tagged entries</dt>
+                        <dd th:text="${taggedDiaryEntriesCount != null ? taggedDiaryEntriesCount : 0}">0</dd>
+                    </div>
+                    <div>
+                        <dt>Most used tag</dt>
+                        <dd th:text="${mostUsedTag != null ? mostUsedTag : 'None yet'}">None yet</dd>
+                    </div>
+                </dl>
             </article>
         </section>
     </section>

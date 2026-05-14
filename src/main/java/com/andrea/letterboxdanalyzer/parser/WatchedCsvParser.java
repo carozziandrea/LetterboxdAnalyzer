@@ -61,7 +61,26 @@ public class WatchedCsvParser {
         String title = row[1];
         Integer releaseYear = Integer.valueOf(row[2]);
         LocalDate watchedDate = LocalDate.parse(row[7]);
+        boolean rewatch = !row[5].isBlank();
+        List<String> tags = parseTags(row[6]);
 
-        return new WatchedEntry(title, releaseYear, watchedDate);
+        return new WatchedEntry(title, releaseYear, watchedDate, rewatch, tags);
+    }
+
+    private List<String> parseTags(String rawTags) {
+        if (rawTags == null || rawTags.isBlank()) {
+            return List.of();
+        }
+
+        String[] segments = rawTags.split(",");
+        List<String> tags = new ArrayList<>();
+        for (String segment : segments) {
+            String trimmedTag = segment.trim();
+            if (!trimmedTag.isEmpty()) {
+                tags.add(trimmedTag);
+            }
+        }
+
+        return tags;
     }
 }

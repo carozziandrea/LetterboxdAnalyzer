@@ -154,4 +154,81 @@ class InsightServiceTest {
 
         assertThat(insight).isEmpty();
     }
+
+    @Test
+    void shouldGenerateWatchlistBacklogInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(),
+                List.of(
+                        new WatchlistEntry("The Nest", 2020, LocalDate.of(2021, 8, 8)),
+                        new WatchlistEntry("Decision to Leave", 2022, LocalDate.of(2024, 4, 12))
+                )
+        );
+
+        Optional<Insight> insight = insightService.generateWatchlistBacklogInsight(dataset, LocalDate.of(2026, 5, 14));
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getDescription())
+                .isEqualTo("You still have 1 watchlist entry from more than three years ago.");
+    }
+
+    @Test
+    void shouldGenerateRatingBehaviorInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.5),
+                        new RatingEntry("Drive", 2011, 4.0),
+                        new RatingEntry("Perfect Blue", 1997, 3.5),
+                        new RatingEntry("Heat", 1995, 5.0)
+                ),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateRatingBehaviorInsight(dataset);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getDescription())
+                .isEqualTo("You rate pretty warmly overall. 75% of your ratings are 4.0 stars or higher.");
+    }
+
+    @Test
+    void shouldGenerateViewingCadenceInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2024, 2, 19))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateViewingCadenceInsight(dataset);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getDescription())
+                .isEqualTo("Your busiest stretch was February 2024 with 4 films, and Monday tends to be your favorite day to watch. Longest streak: 3 days.");
+    }
+
+    @Test
+    void shouldGenerateRewatchInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10), true, List.of("comfort")),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11), false, List.of("comfort", "favorite")),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12), true, List.of())
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateRewatchInsight(dataset);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getDescription())
+                .isEqualTo("You logged 2 rewatches, and your most recurring tag is \"comfort\".");
+    }
 }
