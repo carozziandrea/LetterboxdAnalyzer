@@ -3,6 +3,7 @@ package com.andrea.letterboxdanalyzer.parser;
 import com.andrea.letterboxdanalyzer.model.WatchedEntry;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class WatchedCsvParser {
 
     public List<WatchedEntry> parse(Reader reader) {

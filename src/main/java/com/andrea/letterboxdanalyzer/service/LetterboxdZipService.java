@@ -1,5 +1,7 @@
 package com.andrea.letterboxdanalyzer.service;
 
+import org.springframework.stereotype.Service;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,10 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+@Service
 public class LetterboxdZipService {
 
     public LetterboxdExportPayload extractRequiredCsvFiles(byte[] zipBytes) {
-        String diaryCsv = null;
+        String watchedCsv = null;
         String ratingsCsv = null;
         String watchlistCsv = null;
 
@@ -24,8 +27,8 @@ public class LetterboxdZipService {
 
                 String fileName = entry.getName();
 
-                if (fileName.equals("diary.csv")) {
-                    diaryCsv = readEntryContent(zipInputStream);
+                if (fileName.equals("watched.csv")) {
+                    watchedCsv = readEntryContent(zipInputStream);
                 } else if (fileName.equals("ratings.csv")) {
                     ratingsCsv = readEntryContent(zipInputStream);
                 } else if (fileName.equals("watchlist.csv")) {
@@ -36,14 +39,14 @@ public class LetterboxdZipService {
             throw new IllegalArgumentException("Failed to read Letterboxd export ZIP", e);
         }
 
-        validateRequiredFiles(diaryCsv, ratingsCsv, watchlistCsv);
+        validateRequiredFiles(watchedCsv, ratingsCsv, watchlistCsv);
 
-        return new LetterboxdExportPayload(diaryCsv, ratingsCsv, watchlistCsv);
+        return new LetterboxdExportPayload(watchedCsv, ratingsCsv, watchlistCsv);
     }
 
-    private void validateRequiredFiles(String diaryCsv, String ratingsCsv, String watchlistCsv) {
-        if (diaryCsv == null) {
-            throw new IllegalArgumentException("Letterboxd export is missing diary.csv");
+    private void validateRequiredFiles(String watchedCsv, String ratingsCsv, String watchlistCsv) {
+        if (watchedCsv == null) {
+            throw new IllegalArgumentException("Letterboxd export is missing watched.csv");
         }
 
         if (ratingsCsv == null) {

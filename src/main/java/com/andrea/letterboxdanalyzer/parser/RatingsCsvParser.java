@@ -3,12 +3,14 @@ package com.andrea.letterboxdanalyzer.parser;
 import com.andrea.letterboxdanalyzer.model.RatingEntry;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class RatingsCsvParser {
 
     public List<RatingEntry> parse(Reader reader) {

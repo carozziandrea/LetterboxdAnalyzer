@@ -1,27 +1,125 @@
 package com.andrea.letterboxdanalyzer.controller;
 
+import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
+import com.andrea.letterboxdanalyzer.service.CsvImportService;
+import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
-import static org.hamcrest.Matchers.containsString;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-@WebMvcTest(UploadController.class)
 class UploadControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        LetterboxdZipService letterboxdZipService = new LetterboxdZipService();
+        CsvImportService csvImportService = new CsvImportService(
+                new com.andrea.letterboxdanalyzer.parser.WatchedCsvParser(),
+                new com.andrea.letterboxdanalyzer.parser.RatingsCsvParser(),
+                new com.andrea.letterboxdanalyzer.parser.WatchlistCsvParser()
+        );
+        UploadController uploadController = new UploadController(letterboxdZipService, csvImportService);
+
+        InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
+        viewResolver.setPrefix("/templates/");
+        viewResolver.setSuffix(".html");
+
+        mockMvc = MockMvcBuilders.standaloneSetup(uploadController)
+                .setViewResolvers(viewResolver)
+                .build();
+    }
 
     @Test
     void shouldRenderUploadPage() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
+                .andExpect(view().name("upload"));
+    }
+
+    @Test
+    void shouldRejectEmptyUpload() throws Exception {
+        MockMultipartFile zipFile = new MockMultipartFile(
+                "letterboxdZip",
+                "letterboxd-export.zip",
+                "application/zip",
+                new byte[0]
+        );
+
+        mockMvc.perform(multipart("/upload").file(zipFile))
+                .andExpect(status().isOk())
                 .andExpect(view().name("upload"))
-                .andExpect(content().string(containsString("Upload your Letterboxd export")));
+                .andExpect(model().attribute("errorMessage", "Please select a Letterboxd export ZIP file."));
+    }
+
+    @Test
+    void shouldImportZipAndRedirectToSummary() throws Exception {
+        MockMultipartFile zipFile = new MockMultipartFile(
+                "letterboxdZip",
+                "letterboxd-export.zip",
+                "application/zip",
+                createZip(Map.of(
+                        "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
+                        "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
+                        "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
+                ))
+        );
+
+        mockMvc.perform(multipart("/upload").file(zipFile))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/summary"))
+                .andExpect(request().sessionAttribute("dataset", org.hamcrest.Matchers.instanceOf(LetterboxdDataset.class)));
+    }
+
+    @Test
+    void shouldRenderSummaryPageWhenDatasetExistsInSession() throws Exception {
+        LetterboxdDataset dataset = new LetterboxdDataset(List.of(), List.of(), List.of());
+
+        mockMvc.perform(get("/summary").sessionAttr("dataset", dataset))
+                .andExpect(status().isOk())
+                .andExpect(view().name("summary"))
+                .andExpect(model().attribute("watchedCount", 0))
+                .andExpect(model().attribute("ratingCount", 0))
+                .andExpect(model().attribute("watchlistCount", 0));
+    }
+
+    @Test
+    void shouldRedirectSummaryPageWhenDatasetIsMissing() throws Exception {
+        mockMvc.perform(get("/summary"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    private byte[] createZip(Map<String, String> entries) throws IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        try (ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream, StandardCharsets.UTF_8)) {
+            for (Map.Entry<String, String> entry : entries.entrySet()) {
+                zipOutputStream.putNextEntry(new ZipEntry(entry.getKey()));
+                zipOutputStream.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+                zipOutputStream.closeEntry();
+            }
+        }
+
+        return outputStream.toByteArray();
     }
 }

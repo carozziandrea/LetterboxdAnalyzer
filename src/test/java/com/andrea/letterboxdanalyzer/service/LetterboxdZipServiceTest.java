@@ -20,14 +20,14 @@ class LetterboxdZipServiceTest {
     @Test
     void shouldExtractRequiredCsvFilesFromZip() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "diary.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
+                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
                 "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
                 "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
         ));
 
         LetterboxdExportPayload payload = zipService.extractRequiredCsvFiles(zipBytes);
 
-        assertThat(payload.getDiaryCsv()).contains("La Haine");
+        assertThat(payload.getWatchedCsv()).contains("La Haine");
         assertThat(payload.getRatingsCsv()).contains("4.5");
         assertThat(payload.getWatchlistCsv()).contains("Heat");
     }
@@ -36,7 +36,7 @@ class LetterboxdZipServiceTest {
     void shouldIgnoreUnrelatedFilesInsideZip() throws IOException {
         Map<String, String> entries = new LinkedHashMap<>();
         entries.put("profile.csv", "profile");
-        entries.put("diary.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n");
+        entries.put("watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n");
         entries.put("lists/top-10.csv", "something");
         entries.put("ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n");
         entries.put("watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n");
@@ -45,13 +45,13 @@ class LetterboxdZipServiceTest {
 
         LetterboxdExportPayload payload = zipService.extractRequiredCsvFiles(zipBytes);
 
-        assertThat(payload.getDiaryCsv()).contains("La Haine");
+        assertThat(payload.getWatchedCsv()).contains("La Haine");
         assertThat(payload.getRatingsCsv()).contains("4.5");
         assertThat(payload.getWatchlistCsv()).contains("Heat");
     }
 
     @Test
-    void shouldRejectZipWithoutDiaryCsv() throws IOException {
+    void shouldRejectZipWithoutWatchedCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
                 "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
                 "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
@@ -59,13 +59,13 @@ class LetterboxdZipServiceTest {
 
         assertThatThrownBy(() -> zipService.extractRequiredCsvFiles(zipBytes))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Letterboxd export is missing diary.csv");
+                .hasMessage("Letterboxd export is missing watched.csv");
     }
 
     @Test
     void shouldRejectZipWithoutRatingsCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "diary.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
+                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
                 "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
         ));
 
@@ -77,7 +77,7 @@ class LetterboxdZipServiceTest {
     @Test
     void shouldRejectZipWithoutWatchlistCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "diary.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
+                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
                 "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n"
         ));
 

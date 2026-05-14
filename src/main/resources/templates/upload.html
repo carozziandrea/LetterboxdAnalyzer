@@ -10,7 +10,9 @@
 
 <p>Upload the ZIP file exported from Letterboxd. The application will extract and analyze the CSV files it needs.</p>
 
-<form>
+<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+<form method="post" action="/upload" enctype="multipart/form-data">
     <div>
         <label for="letterboxdZip">Letterboxd export ZIP</label>
         <input id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip">
