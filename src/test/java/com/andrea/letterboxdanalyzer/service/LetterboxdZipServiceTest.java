@@ -20,53 +20,53 @@ class LetterboxdZipServiceTest {
     @Test
     void shouldExtractRequiredCsvFilesFromZip() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
-                "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
-                "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
+                "diary.csv", "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14\n",
+                "ratings.csv", "Date,Name,Year,Letterboxd URI,Rating\n2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4\n",
+                "watchlist.csv", "Date,Name,Year,Letterboxd URI\n2021-08-08,The Nest,2020,https://boxd.it/jTqq\n"
         ));
 
         LetterboxdExportPayload payload = zipService.extractRequiredCsvFiles(zipBytes);
 
-        assertThat(payload.getWatchedCsv()).contains("La Haine");
-        assertThat(payload.getRatingsCsv()).contains("4.5");
-        assertThat(payload.getWatchlistCsv()).contains("Heat");
+        assertThat(payload.getDiaryCsv()).contains("A Quiet Place");
+        assertThat(payload.getRatingsCsv()).contains("The Favourite");
+        assertThat(payload.getWatchlistCsv()).contains("The Nest");
     }
 
     @Test
     void shouldIgnoreUnrelatedFilesInsideZip() throws IOException {
         Map<String, String> entries = new LinkedHashMap<>();
         entries.put("profile.csv", "profile");
-        entries.put("watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n");
+        entries.put("diary.csv", "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14\n");
         entries.put("lists/top-10.csv", "something");
-        entries.put("ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n");
-        entries.put("watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n");
+        entries.put("ratings.csv", "Date,Name,Year,Letterboxd URI,Rating\n2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4\n");
+        entries.put("watchlist.csv", "Date,Name,Year,Letterboxd URI\n2021-08-08,The Nest,2020,https://boxd.it/jTqq\n");
 
         byte[] zipBytes = createZip(entries);
 
         LetterboxdExportPayload payload = zipService.extractRequiredCsvFiles(zipBytes);
 
-        assertThat(payload.getWatchedCsv()).contains("La Haine");
-        assertThat(payload.getRatingsCsv()).contains("4.5");
-        assertThat(payload.getWatchlistCsv()).contains("Heat");
+        assertThat(payload.getDiaryCsv()).contains("A Quiet Place");
+        assertThat(payload.getRatingsCsv()).contains("The Favourite");
+        assertThat(payload.getWatchlistCsv()).contains("The Nest");
     }
 
     @Test
-    void shouldRejectZipWithoutWatchedCsv() throws IOException {
+    void shouldRejectZipWithoutDiaryCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
-                "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
+                "ratings.csv", "Date,Name,Year,Letterboxd URI,Rating\n2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4\n",
+                "watchlist.csv", "Date,Name,Year,Letterboxd URI\n2021-08-08,The Nest,2020,https://boxd.it/jTqq\n"
         ));
 
         assertThatThrownBy(() -> zipService.extractRequiredCsvFiles(zipBytes))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Letterboxd export is missing watched.csv");
+                .hasMessage("Letterboxd export is missing diary.csv");
     }
 
     @Test
     void shouldRejectZipWithoutRatingsCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
-                "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
+                "diary.csv", "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14\n",
+                "watchlist.csv", "Date,Name,Year,Letterboxd URI\n2021-08-08,The Nest,2020,https://boxd.it/jTqq\n"
         ));
 
         assertThatThrownBy(() -> zipService.extractRequiredCsvFiles(zipBytes))
@@ -77,8 +77,8 @@ class LetterboxdZipServiceTest {
     @Test
     void shouldRejectZipWithoutWatchlistCsv() throws IOException {
         byte[] zipBytes = createZip(Map.of(
-                "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
-                "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n"
+                "diary.csv", "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14\n",
+                "ratings.csv", "Date,Name,Year,Letterboxd URI,Rating\n2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4\n"
         ));
 
         assertThatThrownBy(() -> zipService.extractRequiredCsvFiles(zipBytes))

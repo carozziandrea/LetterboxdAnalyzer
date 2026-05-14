@@ -4,55 +4,211 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Import Summary</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f1ea;
+            color: #1f2933;
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        .hero {
+            margin-bottom: 24px;
+        }
+
+        .kpis,
+        .insights-grid,
+        .charts-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .kpis {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            margin-bottom: 24px;
+        }
+
+        .insights-grid,
+        .charts-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #ded6c8;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 8px 24px rgba(55, 65, 81, 0.08);
+        }
+
+        .kpi-label {
+            color: #52606d;
+            font-size: 0.95rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .fallback-list {
+            margin: 12px 0 0;
+            padding-left: 18px;
+            color: #52606d;
+        }
+
+        canvas {
+            width: 100%;
+            max-height: 260px;
+        }
+    </style>
 </head>
 <body>
-<h1>Import summary</h1>
+<main>
+    <section class="hero">
+        <h1>Import summary</h1>
+        <p>Your Letterboxd export has been loaded successfully. Here is the first version of your dashboard.</p>
+    </section>
 
-<p>Your Letterboxd export has been loaded successfully.</p>
+    <section class="kpis">
+        <article class="card">
+            <p class="kpi-label">Watched entries</p>
+            <p class="kpi-value" th:text="${watchedCount}">0</p>
+        </article>
+        <article class="card">
+            <p class="kpi-label">Ratings</p>
+            <p class="kpi-value" th:text="${ratingCount}">0</p>
+        </article>
+        <article class="card">
+            <p class="kpi-label">Watchlist entries</p>
+            <p class="kpi-value" th:text="${watchlistCount}">0</p>
+        </article>
+    </section>
 
-<ul>
-    <li th:text="'Watched entries: ' + ${watchedCount}">Watched entries</li>
-    <li th:text="'Ratings: ' + ${ratingCount}">Ratings</li>
-    <li th:text="'Watchlist entries: ' + ${watchlistCount}">Watchlist entries</li>
-</ul>
+    <section class="charts-grid">
+        <article class="card">
+            <h2>Watched by year</h2>
+            <canvas id="watchedByYearChart"></canvas>
+            <ul class="fallback-list">
+                <li th:each="entry : ${watchedByYear}"
+                    th:text="${entry.key} + ': ' + ${entry.value}">
+                    2024: 0
+                </li>
+            </ul>
+        </article>
 
-<section>
-    <h2>Watched by year</h2>
-    <ul>
-        <li th:each="entry : ${watchedByYear}"
-            th:text="${entry.key} + ': ' + ${entry.value}">
-            2024: 0
-        </li>
-    </ul>
-</section>
+        <article class="card">
+            <h2>Ratings distribution</h2>
+            <canvas id="ratingsDistributionChart"></canvas>
+            <ul class="fallback-list">
+                <li th:each="entry : ${ratingsDistribution}"
+                    th:text="${entry.key} + ' stars: ' + ${entry.value}">
+                    4.5 stars: 0
+                </li>
+            </ul>
+        </article>
 
-<section>
-    <h2>Ratings distribution</h2>
-    <ul>
-        <li th:each="entry : ${ratingsDistribution}"
-            th:text="${entry.key} + ' stars: ' + ${entry.value}">
-            4.5 stars: 0
-        </li>
-    </ul>
-</section>
+        <article class="card">
+            <h2>Watched by season</h2>
+            <canvas id="watchedBySeasonChart"></canvas>
+            <ul class="fallback-list">
+                <li th:each="entry : ${watchedBySeason}"
+                    th:text="${entry.key} + ': ' + ${entry.value}">
+                    WINTER: 0
+                </li>
+            </ul>
+        </article>
+    </section>
 
-<section>
-    <h2>Insights</h2>
+    <section class="insights-grid">
+        <article class="card" th:if="${watchlistShameInsight != null}">
+            <h2 th:text="${watchlistShameInsight.title}">Watchlist Shame</h2>
+            <p th:text="${watchlistShameInsight.description}">Insight description</p>
+        </article>
 
-    <article th:if="${watchlistShameInsight != null}">
-        <h3 th:text="${watchlistShameInsight.title}">Watchlist Shame</h3>
-        <p th:text="${watchlistShameInsight.description}">Insight description</p>
-    </article>
+        <article class="card" th:if="${personalRatingAverageInsight != null}">
+            <h2 th:text="${personalRatingAverageInsight.title}">Personal Rating Average</h2>
+            <p th:text="${personalRatingAverageInsight.description}">Insight description</p>
+        </article>
 
-    <article th:if="${personalRatingAverageInsight != null}">
-        <h3 th:text="${personalRatingAverageInsight.title}">Personal Rating Average</h3>
-        <p th:text="${personalRatingAverageInsight.description}">Insight description</p>
-    </article>
+        <article class="card" th:if="${bestRatedYearInsight != null}">
+            <h2 th:text="${bestRatedYearInsight.title}">Best Rated Year</h2>
+            <p th:text="${bestRatedYearInsight.description}">Insight description</p>
+        </article>
+    </section>
 
-    <article th:if="${bestRatedYearInsight != null}">
-        <h3 th:text="${bestRatedYearInsight.title}">Best Rated Year</h3>
-        <p th:text="${bestRatedYearInsight.description}">Insight description</p>
-    </article>
-</section>
+    <script th:inline="javascript">
+        const watchedByYearLabels = /*[[${watchedByYearLabels}]]*/ [];
+        const watchedByYearValues = /*[[${watchedByYearValues}]]*/ [];
+        const ratingsDistributionLabels = /*[[${ratingsDistributionLabels}]]*/ [];
+        const ratingsDistributionValues = /*[[${ratingsDistributionValues}]]*/ [];
+        const watchedBySeasonLabels = /*[[${watchedBySeasonLabels}]]*/ [];
+        const watchedBySeasonValues = /*[[${watchedBySeasonValues}]]*/ [];
+
+        new Chart(document.getElementById("watchedByYearChart"), {
+            type: "bar",
+            data: {
+                labels: watchedByYearLabels,
+                datasets: [{
+                    label: "Watched entries",
+                    data: watchedByYearValues,
+                    backgroundColor: "#1f7a8c"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        new Chart(document.getElementById("ratingsDistributionChart"), {
+            type: "bar",
+            data: {
+                labels: ratingsDistributionLabels,
+                datasets: [{
+                    label: "Ratings count",
+                    data: ratingsDistributionValues,
+                    backgroundColor: "#ef8354"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        new Chart(document.getElementById("watchedBySeasonChart"), {
+            type: "doughnut",
+            data: {
+                labels: watchedBySeasonLabels,
+                datasets: [{
+                    data: watchedBySeasonValues,
+                    backgroundColor: ["#0fa3b1", "#b5e48c", "#ffd166", "#9d4edd"]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+</main>
 </body>
 </html>

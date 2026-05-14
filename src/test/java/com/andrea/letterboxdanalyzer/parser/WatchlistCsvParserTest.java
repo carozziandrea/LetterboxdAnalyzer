@@ -21,9 +21,9 @@ class WatchlistCsvParserTest {
             List<WatchlistEntry> entries = parser.parse(reader);
 
             assertThat(entries).hasSize(3);
-            assertThat(entries.get(0).getTitle()).isEqualTo("Paris, Texas");
-            assertThat(entries.get(0).getReleaseYear()).isEqualTo(1984);
-            assertThat(entries.get(0).getAddedDate()).hasToString("2024-01-20");
+            assertThat(entries.get(0).getTitle()).isEqualTo("The Nest");
+            assertThat(entries.get(0).getReleaseYear()).isEqualTo(2020);
+            assertThat(entries.get(0).getAddedDate()).hasToString("2021-08-08");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -32,8 +32,8 @@ class WatchlistCsvParserTest {
     @Test
     void shouldRejectMissingHeader() {
         String csv = """
-                Chungking Express,1994,2024-02-01
-                The Insider,1999,2024-02-28
+                2021-08-08,The Nest,2020,https://boxd.it/jTqq
+                2021-08-08,Da 5 Bloods,2020,https://boxd.it/lnXw
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
@@ -44,8 +44,8 @@ class WatchlistCsvParserTest {
     @Test
     void shouldRejectInvalidHeader() {
         String csv = """
-                Title,Release Year,Date Added
-                Chungking Express,1994,2024-02-01
+                Added,Title,Release Year,Uri
+                2021-08-08,The Nest,2020,https://boxd.it/jTqq
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
@@ -56,8 +56,8 @@ class WatchlistCsvParserTest {
     @Test
     void shouldRejectIncompleteRow() {
         String csv = """
-                Name,Year,Added Date
-                Chungking Express,1994
+                Date,Name,Year,Letterboxd URI
+                2021-08-08,The Nest,2020
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))

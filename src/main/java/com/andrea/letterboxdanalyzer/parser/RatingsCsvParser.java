@@ -32,23 +32,27 @@ public class RatingsCsvParser {
     }
 
     private void validateHeader(String[] header) {
-        if (header == null || header.length < 3) {
+        if (header == null || header.length < 5) {
             throw new IllegalArgumentException("ratings CSV header is missing or invalid");
         }
 
-        if (!"Name".equals(header[0]) || !"Year".equals(header[1]) || !"Rating".equals(header[2])) {
+        if (!"Date".equals(header[0])
+                || !"Name".equals(header[1])
+                || !"Year".equals(header[2])
+                || !"Letterboxd URI".equals(header[3])
+                || !"Rating".equals(header[4])) {
             throw new IllegalArgumentException("ratings CSV header is missing or invalid");
         }
     }
 
     private RatingEntry mapRow(String[] row) {
-        if (row.length < 3) {
+        if (row.length < 5) {
             throw new IllegalArgumentException("ratings CSV row is incomplete");
         }
 
-        String title = row[0];
-        Integer releaseYear = Integer.valueOf(row[1]);
-        double rating = Double.parseDouble(row[2]);
+        String title = row[1];
+        Integer releaseYear = Integer.valueOf(row[2]);
+        double rating = Double.parseDouble(row[4]);
 
         return new RatingEntry(title, releaseYear, rating);
     }

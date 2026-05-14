@@ -21,9 +21,9 @@ class RatingsCsvParserTest {
             List<RatingEntry> entries = parser.parse(reader);
 
             assertThat(entries).hasSize(3);
-            assertThat(entries.get(0).getTitle()).isEqualTo("La Haine");
-            assertThat(entries.get(0).getReleaseYear()).isEqualTo(1995);
-            assertThat(entries.get(0).getRating()).isEqualTo(4.5);
+            assertThat(entries.get(0).getTitle()).isEqualTo("Neon Genesis Evangelion: The End of Evangelion");
+            assertThat(entries.get(0).getReleaseYear()).isEqualTo(1997);
+            assertThat(entries.get(0).getRating()).isEqualTo(5.0);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -32,8 +32,8 @@ class RatingsCsvParserTest {
     @Test
     void shouldRejectMissingHeader() {
         String csv = """
-                La Haine,1995,4.5
-                Drive,2011,4.0
+                2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4
+                2023-01-03,Guillermo del Toro's Pinocchio,2022,https://boxd.it/kjMW,4.5
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
@@ -44,8 +44,8 @@ class RatingsCsvParserTest {
     @Test
     void shouldRejectInvalidHeader() {
         String csv = """
-                Title,Release Year,Score
-                La Haine,1995,4.5
+                Logged Date,Title,Release Year,Uri,Score
+                2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
@@ -56,9 +56,9 @@ class RatingsCsvParserTest {
     @Test
     void shouldRejectIncompleteRow() {
         String csv = """
-                Name,Year,Rating
-                La Haine,1995
-                """;;
+                Date,Name,Year,Letterboxd URI,Rating
+                2023-01-03,The Favourite,2018,https://boxd.it/d2hI
+                """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
                 .isInstanceOf(IllegalArgumentException.class)

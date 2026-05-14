@@ -16,14 +16,14 @@ class WatchedCsvParserTest {
     private final WatchedCsvParser parser = new WatchedCsvParser();
 
     @Test
-    void shouldParseWatchedCsvFixture() {
-        try (Reader reader = fixtureReader("/fixtures/watched.csv")) {
+    void shouldParseDiaryCsvFixture() {
+        try (Reader reader = fixtureReader("/fixtures/diary.csv")) {
             List<WatchedEntry> entries = parser.parse(reader);
 
             assertThat(entries).hasSize(3);
-            assertThat(entries.get(0).getTitle()).isEqualTo("La Haine");
-            assertThat(entries.get(0).getReleaseYear()).isEqualTo(1995);
-            assertThat(entries.get(0).getWatchedDate()).hasToString("2024-02-10");
+            assertThat(entries.get(0).getTitle()).isEqualTo("A Quiet Place");
+            assertThat(entries.get(0).getReleaseYear()).isEqualTo(2018);
+            assertThat(entries.get(0).getWatchedDate()).hasToString("2019-01-14");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -32,37 +32,37 @@ class WatchedCsvParserTest {
     @Test
     void shouldRejectMissingHeader() {
         String csv = """
-                La Haine,1995,2024-02-10
-                Drive,2011,2024-03-01
+                2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14
+                2019-01-25,The Killing of a Sacred Deer,2017,https://boxd.it/CAznX,5,,,2019-01-24
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("watched CSV header is missing or invalid");
+                .hasMessage("diary CSV header is missing or invalid");
     }
 
     @Test
     void shouldRejectInvalidHeader() {
         String csv = """
-                Title,Release Year,Date
-                La Haine,1995,2024-02-10
+                Logged Date,Title,Release Year,Uri,Score,Rewatch,Tags,Viewed Date
+                2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("watched CSV header is missing or invalid");
+                .hasMessage("diary CSV header is missing or invalid");
     }
 
     @Test
     void shouldRejectIncompleteRow() {
         String csv = """
-                Name,Year,Watched Date
-                La Haine,1995
+                Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date
+                2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,
                 """;
 
         assertThatThrownBy(() -> parser.parse(new java.io.StringReader(csv)))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("watched CSV row is incomplete");
+                .hasMessage("diary CSV row is incomplete");
     }
 
     private Reader fixtureReader(String path) {

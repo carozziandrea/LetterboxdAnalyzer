@@ -1,6 +1,7 @@
 package com.andrea.letterboxdanalyzer.controller;
 
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
+import com.andrea.letterboxdanalyzer.model.Season;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
 import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdExportPayload;
@@ -13,6 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
 
 @Controller
 public class UploadController {
@@ -74,9 +78,22 @@ public class UploadController {
         model.addAttribute("watchlistCount", dataset.getWatchlistEntries().size());
         model.addAttribute("watchedByYear", statsService.countWatchedByYear(dataset));
         model.addAttribute("ratingsDistribution", statsService.countRatingsDistribution(dataset));
+        model.addAttribute("watchedBySeason", statsService.countWatchedBySeason(dataset));
         model.addAttribute("watchlistShameInsight", insightService.generateWatchlistShameInsight(dataset).orElse(null));
         model.addAttribute("personalRatingAverageInsight", insightService.generatePersonalRatingAverageInsight(dataset).orElse(null));
         model.addAttribute("bestRatedYearInsight", insightService.generateBestRatedYearInsight(dataset).orElse(null));
+        model.addAttribute("watchedByYearLabels", statsService.countWatchedByYear(dataset).keySet());
+        model.addAttribute("watchedByYearValues", statsService.countWatchedByYear(dataset).values());
+        model.addAttribute("ratingsDistributionLabels", statsService.countRatingsDistribution(dataset).keySet());
+        model.addAttribute("ratingsDistributionValues", statsService.countRatingsDistribution(dataset).values());
+        model.addAttribute("watchedBySeasonLabels", seasonLabels(statsService.countWatchedBySeason(dataset)));
+        model.addAttribute("watchedBySeasonValues", statsService.countWatchedBySeason(dataset).values());
         return "summary";
+    }
+
+    private List<String> seasonLabels(Map<Season, Long> watchedBySeason) {
+        return watchedBySeason.keySet().stream()
+                .map(Enum::name)
+                .toList();
     }
 }

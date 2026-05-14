@@ -33,23 +33,26 @@ public class WatchlistCsvParser {
     }
 
     private void validateHeader(String[] header) {
-        if (header == null || header.length < 3) {
+        if (header == null || header.length < 4) {
             throw new IllegalArgumentException("watchlist CSV header is missing or invalid");
         }
 
-        if (!"Name".equals(header[0]) || !"Year".equals(header[1]) || !"Added Date".equals(header[2])) {
+        if (!"Date".equals(header[0])
+                || !"Name".equals(header[1])
+                || !"Year".equals(header[2])
+                || !"Letterboxd URI".equals(header[3])) {
             throw new IllegalArgumentException("watchlist CSV header is missing or invalid");
         }
     }
 
     private WatchlistEntry mapRow(String[] row) {
-        if (row.length < 3) {
+        if (row.length < 4) {
             throw new IllegalArgumentException("watchlist CSV row is incomplete");
         }
 
-        String title = row[0];
-        Integer releaseYear = Integer.valueOf(row[1]);
-        LocalDate addedDate = LocalDate.parse(row[2]);
+        LocalDate addedDate = LocalDate.parse(row[0]);
+        String title = row[1];
+        Integer releaseYear = Integer.valueOf(row[2]);
 
         return new WatchlistEntry(title, releaseYear, addedDate);
     }

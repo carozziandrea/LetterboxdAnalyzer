@@ -39,7 +39,7 @@ public class CsvImportService {
     }
 
     public LetterboxdDataset importDataset(LetterboxdExportPayload payload) {
-        Reader watchedReader = new StringReader(payload.getWatchedCsv());
+        Reader watchedReader = new StringReader(payload.getDiaryCsv());
         Reader ratingsReader = new StringReader(payload.getRatingsCsv());
         Reader watchlistReader = new StringReader(payload.getWatchlistCsv());
 

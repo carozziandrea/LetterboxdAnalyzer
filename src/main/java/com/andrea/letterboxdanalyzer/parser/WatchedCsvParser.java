@@ -28,28 +28,39 @@ public class WatchedCsvParser {
 
             return entries;
         } catch (IOException | CsvValidationException e) {
-            throw new IllegalArgumentException("Failed to parse watched CSV", e);
+            throw new IllegalArgumentException("Failed to parse diary CSV", e);
         }
     }
 
     private void validateHeader(String[] header) {
-        if (header == null || header.length < 3) {
-            throw new IllegalArgumentException("watched CSV header is missing or invalid");
+        if (header == null || header.length < 8) {
+            throw new IllegalArgumentException("diary CSV header is missing or invalid");
         }
 
-        if (!"Name".equals(header[0]) || !"Year".equals(header[1]) || !"Watched Date".equals(header[2])) {
-            throw new IllegalArgumentException("watched CSV header is missing or invalid");
+        if (!"Date".equals(header[0])
+                || !"Name".equals(header[1])
+                || !"Year".equals(header[2])
+                || !"Letterboxd URI".equals(header[3])
+                || !"Rating".equals(header[4])
+                || !"Rewatch".equals(header[5])
+                || !"Tags".equals(header[6])
+                || !"Watched Date".equals(header[7])) {
+            throw new IllegalArgumentException("diary CSV header is missing or invalid");
         }
     }
 
     private WatchedEntry mapRow(String[] row) {
-        if (row.length < 3) {
-            throw new IllegalArgumentException("watched CSV row is incomplete");
+        if (row.length < 8) {
+            throw new IllegalArgumentException("diary CSV row is incomplete");
         }
 
-        String title = row[0];
-        Integer releaseYear = Integer.valueOf(row[1]);
-        LocalDate watchedDate = LocalDate.parse(row[2]);
+        if (row[1].isBlank() || row[2].isBlank() || row[7].isBlank()) {
+            throw new IllegalArgumentException("diary CSV row is incomplete");
+        }
+
+        String title = row[1];
+        Integer releaseYear = Integer.valueOf(row[2]);
+        LocalDate watchedDate = LocalDate.parse(row[7]);
 
         return new WatchedEntry(title, releaseYear, watchedDate);
     }

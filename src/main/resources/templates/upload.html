@@ -12,10 +12,10 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-<form method="post" action="/upload" enctype="multipart/form-data">
+<form method="post" th:action="@{/upload}" enctype="multipart/form-data">
     <div>
         <label for="letterboxdZip">Letterboxd export ZIP</label>
-        <input id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip">
+        <input id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip" required>
     </div>
 
     <button type="submit">Analyze</button>

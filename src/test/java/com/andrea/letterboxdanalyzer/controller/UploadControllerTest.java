@@ -87,9 +87,9 @@ class UploadControllerTest {
                 "letterboxd-export.zip",
                 "application/zip",
                 createZip(Map.of(
-                        "watched.csv", "Name,Year,Watched Date\nLa Haine,1995,2024-02-10\n",
-                        "ratings.csv", "Name,Year,Rating\nLa Haine,1995,4.5\n",
-                        "watchlist.csv", "Name,Year,Added Date\nHeat,1995,2024-01-10\n"
+                        "diary.csv", "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2019-01-15,A Quiet Place,2018,https://boxd.it/BXZKP,4,,,2019-01-14\n",
+                        "ratings.csv", "Date,Name,Year,Letterboxd URI,Rating\n2023-01-03,The Favourite,2018,https://boxd.it/d2hI,4\n",
+                        "watchlist.csv", "Date,Name,Year,Letterboxd URI\n2021-08-08,The Nest,2020,https://boxd.it/jTqq\n"
                 ))
         );
 
@@ -117,7 +117,12 @@ class UploadControllerTest {
                 .andExpect(model().attribute("watchedCount", 1))
                 .andExpect(model().attribute("ratingCount", 1))
                 .andExpect(model().attribute("watchlistCount", 0))
-                .andExpect(model().attributeExists("personalRatingAverageInsight"));
+                .andExpect(model().attributeExists(
+                        "personalRatingAverageInsight",
+                        "watchedByYearLabels",
+                        "ratingsDistributionLabels",
+                        "watchedBySeasonLabels"
+                ));
     }
 
     @Test
