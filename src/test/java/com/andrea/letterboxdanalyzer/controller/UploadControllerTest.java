@@ -3,6 +3,7 @@ package com.andrea.letterboxdanalyzer.controller;
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
+import com.andrea.letterboxdanalyzer.service.StatsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -38,7 +39,8 @@ class UploadControllerTest {
                 new com.andrea.letterboxdanalyzer.parser.RatingsCsvParser(),
                 new com.andrea.letterboxdanalyzer.parser.WatchlistCsvParser()
         );
-        UploadController uploadController = new UploadController(letterboxdZipService, csvImportService);
+        StatsService statsService = new StatsService();
+        UploadController uploadController = new UploadController(letterboxdZipService, csvImportService, statsService);
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
         viewResolver.setPrefix("/templates/");
@@ -92,13 +94,21 @@ class UploadControllerTest {
 
     @Test
     void shouldRenderSummaryPageWhenDatasetExistsInSession() throws Exception {
-        LetterboxdDataset dataset = new LetterboxdDataset(List.of(), List.of(), List.of());
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                        "La Haine",
+                        1995,
+                        java.time.LocalDate.of(2024, 2, 10)
+                )),
+                List.of(new com.andrea.letterboxdanalyzer.model.RatingEntry("La Haine", 1995, 4.5)),
+                List.of()
+        );
 
         mockMvc.perform(get("/summary").sessionAttr("dataset", dataset))
                 .andExpect(status().isOk())
                 .andExpect(view().name("summary"))
-                .andExpect(model().attribute("watchedCount", 0))
-                .andExpect(model().attribute("ratingCount", 0))
+                .andExpect(model().attribute("watchedCount", 1))
+                .andExpect(model().attribute("ratingCount", 1))
                 .andExpect(model().attribute("watchlistCount", 0));
     }
 

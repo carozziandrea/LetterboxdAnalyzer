@@ -4,6 +4,7 @@ import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdExportPayload;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
+import com.andrea.letterboxdanalyzer.service.StatsService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,10 +18,16 @@ public class UploadController {
 
     private final LetterboxdZipService letterboxdZipService;
     private final CsvImportService csvImportService;
+    private final StatsService statsService;
 
-    public UploadController(LetterboxdZipService letterboxdZipService, CsvImportService csvImportService) {
+    public UploadController(
+            LetterboxdZipService letterboxdZipService,
+            CsvImportService csvImportService,
+            StatsService statsService
+    ) {
         this.letterboxdZipService = letterboxdZipService;
         this.csvImportService = csvImportService;
+        this.statsService = statsService;
     }
 
     @GetMapping("/")
@@ -61,6 +68,8 @@ public class UploadController {
         model.addAttribute("watchedCount", dataset.getWatchedEntries().size());
         model.addAttribute("ratingCount", dataset.getRatingEntries().size());
         model.addAttribute("watchlistCount", dataset.getWatchlistEntries().size());
+        model.addAttribute("watchedByYear", statsService.countWatchedByYear(dataset));
+        model.addAttribute("ratingsDistribution", statsService.countRatingsDistribution(dataset));
         return "summary";
     }
 }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Summary</title>
+</head>
+<body>
+<h1>Import summary</h1>
+
+<p>Your Letterboxd export has been loaded successfully.</p>
+
+<ul>
+    <li th:text="'Watched entries: ' + ${watchedCount}">Watched entries</li>
+    <li th:text="'Ratings: ' + ${ratingCount}">Ratings</li>
+    <li th:text="'Watchlist entries: ' + ${watchlistCount}">Watchlist entries</li>
+</ul>
+
+<section>
+    <h2>Watched by year</h2>
+    <ul>
+        <li th:each="entry : ${watchedByYear}"
+            th:text="${entry.key} + ': ' + ${entry.value}">
+            2024: 0
+        </li>
+    </ul>
+</section>
+
+<section>
+    <h2>Ratings distribution</h2>
+    <ul>
+        <li th:each="entry : ${ratingsDistribution}"
+            th:text="${entry.key} + ' stars: ' + ${entry.value}">
+            4.5 stars: 0
+        </li>
+    </ul>
+</section>
+</body>
+</html>

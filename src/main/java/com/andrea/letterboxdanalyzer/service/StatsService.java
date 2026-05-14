@@ -10,7 +10,9 @@ import java.time.YearMonth;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.TreeMap;
+import org.springframework.stereotype.Service;
 
+@Service
 public class StatsService {
 
     public Map<Integer, Long> countWatchedByYear(LetterboxdDataset dataset) {
