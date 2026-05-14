@@ -300,6 +300,11 @@ code {
     grid-column: 1 / -1;
 }
 
+.tmdb-panel {
+    grid-column: 1 / -1;
+    padding: 24px;
+}
+
 .chart-panel h2 {
     margin-bottom: 0;
 }

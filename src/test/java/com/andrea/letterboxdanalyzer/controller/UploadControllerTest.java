@@ -4,7 +4,10 @@ import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
 import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
+import com.andrea.letterboxdanalyzer.service.MovieMetadataClient;
 import com.andrea.letterboxdanalyzer.service.StatsService;
+import com.andrea.letterboxdanalyzer.service.TmdbEnrichmentService;
+import com.andrea.letterboxdanalyzer.config.TmdbProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -42,11 +45,24 @@ class UploadControllerTest {
         );
         StatsService statsService = new StatsService();
         InsightService insightService = new InsightService();
+        TmdbProperties tmdbProperties = new TmdbProperties();
+        TmdbEnrichmentService tmdbEnrichmentService = new TmdbEnrichmentService(new MovieMetadataClient() {
+            @Override
+            public boolean isConfigured() {
+                return false;
+            }
+
+            @Override
+            public java.util.Optional<com.andrea.letterboxdanalyzer.model.TmdbMovieDetails> findMovieDetails(String title, Integer releaseYear) {
+                return java.util.Optional.empty();
+            }
+        }, tmdbProperties);
         UploadController uploadController = new UploadController(
                 letterboxdZipService,
                 csvImportService,
                 statsService,
-                insightService
+                insightService,
+                tmdbEnrichmentService
         );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();

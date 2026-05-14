@@ -2,12 +2,14 @@ package com.andrea.letterboxdanalyzer.controller;
 
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.model.Season;
+import com.andrea.letterboxdanalyzer.model.TmdbEnrichmentSummary;
 import com.andrea.letterboxdanalyzer.model.WatchlistEntry;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
 import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdExportPayload;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
 import com.andrea.letterboxdanalyzer.service.StatsService;
+import com.andrea.letterboxdanalyzer.service.TmdbEnrichmentService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,17 +33,20 @@ public class UploadController {
     private final CsvImportService csvImportService;
     private final StatsService statsService;
     private final InsightService insightService;
+    private final TmdbEnrichmentService tmdbEnrichmentService;
 
     public UploadController(
             LetterboxdZipService letterboxdZipService,
             CsvImportService csvImportService,
             StatsService statsService,
-            InsightService insightService
+            InsightService insightService,
+            TmdbEnrichmentService tmdbEnrichmentService
     ) {
         this.letterboxdZipService = letterboxdZipService;
         this.csvImportService = csvImportService;
         this.statsService = statsService;
         this.insightService = insightService;
+        this.tmdbEnrichmentService = tmdbEnrichmentService;
     }
 
     @GetMapping("/")
@@ -85,6 +90,7 @@ public class UploadController {
         Map<Integer, Long> watchlistByYear = statsService.countWatchlistByAddedYear(dataset);
         Map<Integer, Double> averageRatingByYear = statsService.averageRatingByWatchedYear(dataset);
         List<WatchlistEntry> oldestWatchlistEntries = statsService.findOldestWatchlistEntries(dataset, 5);
+        TmdbEnrichmentSummary tmdbSummary = tmdbEnrichmentService.buildSummary(dataset).orElse(null);
 
         model.addAttribute("watchedCount", dataset.getWatchedEntries().size());
         model.addAttribute("ratingCount", dataset.getRatingEntries().size());
@@ -105,6 +111,11 @@ public class UploadController {
         model.addAttribute("rewatchCount", statsService.countRewatches(dataset));
         model.addAttribute("taggedDiaryEntriesCount", statsService.countTaggedDiaryEntries(dataset));
         model.addAttribute("mostUsedTag", statsService.findMostUsedTag(dataset).map(Map.Entry::getKey).orElse("None yet"));
+        model.addAttribute("tmdbConfigured", tmdbEnrichmentService.isConfigured());
+        model.addAttribute("tmdbSummary", tmdbSummary);
+        model.addAttribute("tmdbRuntimeSummary", tmdbSummary != null ? formatRuntime(tmdbSummary.getTotalRuntimeMinutes()) : "Unavailable");
+        model.addAttribute("tmdbGenreBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getGenreCounts(), 5) : List.of());
+        model.addAttribute("tmdbDirectorBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getDirectorCounts(), 5) : List.of());
         model.addAttribute("watchlistShameInsight", insightService.generateWatchlistShameInsight(dataset).orElse(null));
         model.addAttribute("personalRatingAverageInsight", insightService.generatePersonalRatingAverageInsight(dataset).orElse(null));
         model.addAttribute("bestRatedYearInsight", insightService.generateBestRatedYearInsight(dataset).orElse(null));
@@ -148,5 +159,23 @@ public class UploadController {
     private String formatFavoriteDay(Map.Entry<DayOfWeek, Long> entry) {
         String dayName = entry.getKey().name().charAt(0) + entry.getKey().name().substring(1).toLowerCase(Locale.ENGLISH);
         return "%s (%d entries)".formatted(dayName, entry.getValue());
+    }
+
+    private String formatRuntime(int totalRuntimeMinutes) {
+        int days = totalRuntimeMinutes / (60 * 24);
+        int hours = (totalRuntimeMinutes % (60 * 24)) / 60;
+
+        if (days > 0) {
+            return "%d days and %d hours".formatted(days, hours);
+        }
+
+        return "%d hours".formatted(hours);
+    }
+
+    private List<String> formatNamedCounts(Map<String, Long> counts, int limit) {
+        return counts.entrySet().stream()
+                .limit(limit)
+                .map(entry -> "%s - %d".formatted(entry.getKey(), entry.getValue()))
+                .toList();
     }
 }
