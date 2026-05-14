@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -82,6 +83,7 @@ public class UploadController {
         model.addAttribute("watchlistShameInsight", insightService.generateWatchlistShameInsight(dataset).orElse(null));
         model.addAttribute("personalRatingAverageInsight", insightService.generatePersonalRatingAverageInsight(dataset).orElse(null));
         model.addAttribute("bestRatedYearInsight", insightService.generateBestRatedYearInsight(dataset).orElse(null));
+        model.addAttribute("seasonalityInsight", insightService.generateSeasonalityInsight(dataset).orElse(null));
         model.addAttribute("watchedByYearLabels", statsService.countWatchedByYear(dataset).keySet());
         model.addAttribute("watchedByYearValues", statsService.countWatchedByYear(dataset).values());
         model.addAttribute("ratingsDistributionLabels", statsService.countRatingsDistribution(dataset).keySet());
@@ -93,7 +95,7 @@ public class UploadController {
 
     private List<String> seasonLabels(Map<Season, Long> watchedBySeason) {
         return watchedBySeason.keySet().stream()
-                .map(Enum::name)
+                .map(season -> season.name().charAt(0) + season.name().substring(1).toLowerCase(Locale.ENGLISH))
                 .toList();
     }
 }

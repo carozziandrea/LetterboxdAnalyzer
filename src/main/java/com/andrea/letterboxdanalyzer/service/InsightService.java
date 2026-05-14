@@ -3,21 +3,26 @@ package com.andrea.letterboxdanalyzer.service;
 import com.andrea.letterboxdanalyzer.model.*;
 import org.springframework.stereotype.Service;
 
+import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
 import java.util.*;
 
 @Service
 public class InsightService {
+
+    private static final DateTimeFormatter LONG_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("MMMM dd, uuuu", Locale.ENGLISH);
 
     public Optional<Insight> generateWatchlistShameInsight(LetterboxdDataset dataset) {
         return dataset.getWatchlistEntries().stream()
                 .min(Comparator.comparing(WatchlistEntry::getAddedDate))
                 .map(oldestEntry -> new Insight(
                         "Watchlist Shame",
-                        "Your oldest watchlist entry is \"%s\" from %s, added on %s."
+                        "Your oldest watchlist entry is \"%s\" from %s, sitting there since %s."
                                 .formatted(
                                         oldestEntry.getTitle(),
                                         oldestEntry.getReleaseYear(),
-                                        oldestEntry.getAddedDate()
+                                        oldestEntry.getAddedDate().format(LONG_DATE_FORMATTER)
                                 )
                 ));
     }
@@ -76,7 +81,53 @@ public class InsightService {
                 });
     }
 
+    public Optional<Insight> generateSeasonalityInsight(LetterboxdDataset dataset) {
+        if (dataset.getWatchedEntries().isEmpty()) {
+            return Optional.empty();
+        }
+
+        Map<Season, Long> watchedBySeason = new EnumMap<>(Season.class);
+        for (WatchedEntry entry : dataset.getWatchedEntries()) {
+            Season season = toSeason(entry.getWatchedDate().getMonthValue());
+            watchedBySeason.put(season, watchedBySeason.getOrDefault(season, 0L) + 1);
+        }
+
+        Season dominantSeason = watchedBySeason.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElseThrow();
+
+        long dominantSeasonCount = watchedBySeason.get(dominantSeason);
+        long coldWeatherCount = watchedBySeason.getOrDefault(Season.AUTUMN, 0L)
+                + watchedBySeason.getOrDefault(Season.WINTER, 0L);
+        long warmWeatherCount = watchedBySeason.getOrDefault(Season.SPRING, 0L)
+                + watchedBySeason.getOrDefault(Season.SUMMER, 0L);
+
+        String description = coldWeatherCount > warmWeatherCount
+                ? "You seem to watch more films when the weather cools down. %s leads with %d entries."
+                : "You seem to watch more films in brighter months. %s leads with %d entries.";
+
+        return Optional.of(new Insight(
+                "Seasonality",
+                description.formatted(toDisplayName(dominantSeason), dominantSeasonCount)
+        ));
+    }
+
     private String movieKey(String title, Integer releaseYear) {
         return title + "::" + releaseYear;
+    }
+
+    private Season toSeason(int month) {
+        return switch (month) {
+            case 12, 1, 2 -> Season.WINTER;
+            case 3, 4, 5 -> Season.SPRING;
+            case 6, 7, 8 -> Season.SUMMER;
+            case 9, 10, 11 -> Season.AUTUMN;
+            default -> throw new IllegalArgumentException("Invalid month: " + month);
+        };
+    }
+
+    private String toDisplayName(Season season) {
+        return season.name().charAt(0) + season.name().substring(1).toLowerCase(Locale.ENGLISH);
     }
 }

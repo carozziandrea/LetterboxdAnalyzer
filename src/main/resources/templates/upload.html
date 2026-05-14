@@ -4,21 +4,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Letterboxd Export</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<h1>Upload your Letterboxd export</h1>
+<main class="page-shell">
+    <header class="masthead masthead-upload">
+        <div>
+            <p class="eyebrow">Letterboxd Analyzer</p>
+            <h1>Turn your export into a personal movie report.</h1>
+        </div>
+        <p class="masthead-copy">
+            Upload the ZIP file exported from Letterboxd. The app extracts the pieces it needs and turns them into a
+            quieter reading of your viewing habits: counts, patterns, charts, and a few notes that feel closer to a
+            film journal than to raw analytics.
+        </p>
+    </header>
 
-<p>Upload the ZIP file exported from Letterboxd. The application will extract and analyze the CSV files it needs.</p>
+    <section class="stats-ribbon upload-ribbon">
+        <article class="stat-block">
+            <p class="kpi-label">Input</p>
+            <p class="kpi-value kpi-value-small">1 ZIP</p>
+        </article>
+        <article class="stat-block">
+            <p class="kpi-label">Reads</p>
+            <p class="kpi-value kpi-value-small">3 CSVs</p>
+        </article>
+        <article class="stat-block">
+            <p class="kpi-label">Output</p>
+            <p class="kpi-value kpi-value-small">Report</p>
+        </article>
+    </section>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <section class="upload-editorial-layout">
+        <article class="panel upload-panel">
+            <div class="section-head">
+                <p class="section-kicker">Input</p>
+                <h2>Upload the original ZIP export</h2>
+            </div>
 
-<form method="post" th:action="@{/upload}" enctype="multipart/form-data">
-    <div>
-        <label for="letterboxdZip">Letterboxd export ZIP</label>
-        <input id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip" required>
-    </div>
+            <form method="post" th:action="@{/upload}" enctype="multipart/form-data" class="stack">
+                <div th:if="${errorMessage}" class="feedback-error" th:text="${errorMessage}">
+                    Upload error
+                </div>
 
-    <button type="submit">Analyze</button>
-</form>
+                <div class="feedback-neutral">
+                    Expected input: the original Letterboxd ZIP export, not single CSV files.
+                </div>
+
+                <div class="file-well">
+                    <label class="field-label" for="letterboxdZip">Letterboxd export ZIP</label>
+                    <input class="file-input" id="letterboxdZip" name="letterboxdZip" type="file" accept=".zip" required>
+                    <p class="field-help">
+                        The current version reads <code>diary.csv</code>, <code>ratings.csv</code>, and
+                        <code>watchlist.csv</code> from the archive.
+                    </p>
+                </div>
+
+                <div class="button-row">
+                    <button class="button-primary" type="submit">Analyze export</button>
+                </div>
+            </form>
+        </article>
+
+        <aside class="upload-sidebar">
+            <article class="sidebar-note">
+                <p class="section-kicker">Output</p>
+                <h2>What comes back</h2>
+                <p class="field-help">
+                    A compact dashboard with viewing totals, seasonality, rating spread, and a first layer of written
+                    observations.
+                </p>
+            </article>
+
+            <article class="sidebar-note">
+                <p class="section-kicker">Why ZIP</p>
+                <h2>Closer to the real workflow</h2>
+                <p class="field-help">
+                    You export once from Letterboxd and drop that archive here. No manual picking of three separate CSV
+                    files.
+                </p>
+            </article>
+
+            <article class="sidebar-note sidebar-note-accent">
+                <p class="section-kicker">Current scope</p>
+                <h2>Focused on your diary, ratings, and watchlist</h2>
+                <p class="field-help">
+                    This first version is intentionally narrow: solid CSV import, plausible stats, and a dashboard that
+                    feels worth showing rather than a pile of half-finished features.
+                </p>
+            </article>
+        </aside>
+    </section>
+</main>
 </body>
 </html>

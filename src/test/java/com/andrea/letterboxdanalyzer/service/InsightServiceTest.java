@@ -30,7 +30,7 @@ class InsightServiceTest {
         assertThat(insight).isPresent();
         assertThat(insight.get().getTitle()).isEqualTo("Watchlist Shame");
         assertThat(insight.get().getDescription())
-                .isEqualTo("Your oldest watchlist entry is \"Paris, Texas\" from 1984, added on 2024-01-20.");
+                .isEqualTo("Your oldest watchlist entry is \"Paris, Texas\" from 1984, sitting there since January 20, 2024.");
     }
 
     @Test
@@ -115,6 +115,42 @@ class InsightServiceTest {
         );
 
         Optional<Insight> insight = insightService.generateBestRatedYearInsight(dataset);
+
+        assertThat(insight).isEmpty();
+    }
+
+    @Test
+    void shouldGenerateSeasonalityInsightForCoolerMonths() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 1, 10)),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 2, 15)),
+                        new WatchedEntry("Heat", 1995, LocalDate.of(2024, 10, 5)),
+                        new WatchedEntry("The Insider", 1999, LocalDate.of(2024, 11, 12)),
+                        new WatchedEntry("Cure", 1997, LocalDate.of(2024, 9, 20)),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2024, 7, 18))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateSeasonalityInsight(dataset);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Seasonality");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("You seem to watch more films when the weather cools down. Autumn leads with 3 entries.");
+    }
+
+    @Test
+    void shouldReturnEmptySeasonalityInsightWhenThereAreNoWatchedEntries() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateSeasonalityInsight(dataset);
 
         assertThat(insight).isEmpty();
     }
