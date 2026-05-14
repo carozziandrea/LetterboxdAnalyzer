@@ -2,6 +2,7 @@ package com.andrea.letterboxdanalyzer.controller;
 
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
+import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
 import com.andrea.letterboxdanalyzer.service.StatsService;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +41,13 @@ class UploadControllerTest {
                 new com.andrea.letterboxdanalyzer.parser.WatchlistCsvParser()
         );
         StatsService statsService = new StatsService();
-        UploadController uploadController = new UploadController(letterboxdZipService, csvImportService, statsService);
+        InsightService insightService = new InsightService();
+        UploadController uploadController = new UploadController(
+                letterboxdZipService,
+                csvImportService,
+                statsService,
+                insightService
+        );
 
         InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
         viewResolver.setPrefix("/templates/");
@@ -109,7 +116,8 @@ class UploadControllerTest {
                 .andExpect(view().name("summary"))
                 .andExpect(model().attribute("watchedCount", 1))
                 .andExpect(model().attribute("ratingCount", 1))
-                .andExpect(model().attribute("watchlistCount", 0));
+                .andExpect(model().attribute("watchlistCount", 0))
+                .andExpect(model().attributeExists("personalRatingAverageInsight"));
     }
 
     @Test

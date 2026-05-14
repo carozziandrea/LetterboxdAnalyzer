@@ -1,9 +1,11 @@
 package com.andrea.letterboxdanalyzer.service;
 
 import com.andrea.letterboxdanalyzer.model.*;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+@Service
 public class InsightService {
 
     public Optional<Insight> generateWatchlistShameInsight(LetterboxdDataset dataset) {
@@ -77,6 +79,4 @@ public class InsightService {
     private String movieKey(String title, Integer releaseYear) {
         return title + "::" + releaseYear;
     }
-
-
 }

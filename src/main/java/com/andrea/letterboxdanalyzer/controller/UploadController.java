@@ -2,6 +2,7 @@ package com.andrea.letterboxdanalyzer.controller;
 
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.service.CsvImportService;
+import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdExportPayload;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
 import com.andrea.letterboxdanalyzer.service.StatsService;
@@ -19,15 +20,18 @@ public class UploadController {
     private final LetterboxdZipService letterboxdZipService;
     private final CsvImportService csvImportService;
     private final StatsService statsService;
+    private final InsightService insightService;
 
     public UploadController(
             LetterboxdZipService letterboxdZipService,
             CsvImportService csvImportService,
-            StatsService statsService
+            StatsService statsService,
+            InsightService insightService
     ) {
         this.letterboxdZipService = letterboxdZipService;
         this.csvImportService = csvImportService;
         this.statsService = statsService;
+        this.insightService = insightService;
     }
 
     @GetMapping("/")
@@ -70,6 +74,9 @@ public class UploadController {
         model.addAttribute("watchlistCount", dataset.getWatchlistEntries().size());
         model.addAttribute("watchedByYear", statsService.countWatchedByYear(dataset));
         model.addAttribute("ratingsDistribution", statsService.countRatingsDistribution(dataset));
+        model.addAttribute("watchlistShameInsight", insightService.generateWatchlistShameInsight(dataset).orElse(null));
+        model.addAttribute("personalRatingAverageInsight", insightService.generatePersonalRatingAverageInsight(dataset).orElse(null));
+        model.addAttribute("bestRatedYearInsight", insightService.generateBestRatedYearInsight(dataset).orElse(null));
         return "summary";
     }
 }

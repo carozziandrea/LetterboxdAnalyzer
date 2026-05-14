@@ -35,5 +35,24 @@
         </li>
     </ul>
 </section>
+
+<section>
+    <h2>Insights</h2>
+
+    <article th:if="${watchlistShameInsight != null}">
+        <h3 th:text="${watchlistShameInsight.title}">Watchlist Shame</h3>
+        <p th:text="${watchlistShameInsight.description}">Insight description</p>
+    </article>
+
+    <article th:if="${personalRatingAverageInsight != null}">
+        <h3 th:text="${personalRatingAverageInsight.title}">Personal Rating Average</h3>
+        <p th:text="${personalRatingAverageInsight.description}">Insight description</p>
+    </article>
+
+    <article th:if="${bestRatedYearInsight != null}">
+        <h3 th:text="${bestRatedYearInsight.title}">Best Rated Year</h3>
+        <p th:text="${bestRatedYearInsight.description}">Insight description</p>
+    </article>
+</section>
 </body>
 </html>
