@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Import Summary</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css(v='20260517-heatmap-v3')}">
 </head>
 <body>
 <main class="page-shell">
@@ -40,6 +40,85 @@
         <p class="observation-text" th:text="${seasonalityInsight.description}">
             You seem to watch more films when the weather cools down.
         </p>
+    </section>
+
+    <section class="panel heatmap-panel" th:if="${selectedDiaryYear != null}">
+        <div class="heatmap-header">
+            <div class="section-head">
+                <p class="section-kicker">Diary heatmap</p>
+                <h2>A year at a glance</h2>
+            </div>
+
+            <div class="year-selector">
+                <label class="field-label year-selector-label" for="year">Viewing year</label>
+                <select id="year" name="year" class="year-select">
+                    <option th:each="year : ${availableDiaryYears}"
+                            th:value="${year}"
+                            th:text="${year}"
+                            th:selected="${year == selectedDiaryYear}">
+                        2025
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="heatmap-summary-row">
+            <article class="year-stat">
+                <p class="kpi-label">Films logged</p>
+                <p class="kpi-value kpi-value-small" id="heatmapWatchedCount" th:text="${diaryYearSummary.watchedCount}">0</p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Active days</p>
+                <p class="kpi-value kpi-value-small" id="heatmapActiveDays" th:text="${diaryYearSummary.activeDays}">0</p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Busiest day</p>
+                <p class="year-stat-detail" id="heatmapBusiestDay"
+                   th:text="${diaryYearSummary.busiestDay != null ? #temporals.format(diaryYearSummary.busiestDay, 'MMMM dd', #locale.forLanguageTag('en-US')) + ' (' + diaryYearSummary.busiestDayCount + ')' : 'No entries yet'}">
+                    January 14 (3)
+                </p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Longest streak</p>
+                <p class="kpi-value kpi-value-small" id="heatmapLongestStreak" th:text="${diaryYearSummary.longestStreak}">0</p>
+            </article>
+        </div>
+
+        <div class="heatmap-shell">
+            <div class="heatmap-weekday-labels" aria-hidden="true">
+                <span></span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+            </div>
+
+            <div class="heatmap-grid" id="heatmapGrid">
+                <div class="heatmap-week" th:each="week : ${diaryHeatmapWeeks}">
+                    <span class="heatmap-month-label" th:text="${week.monthLabel}">Jan</span>
+                    <div class="heatmap-days">
+                        <span class="heatmap-day"
+                              th:each="day : ${week.days}"
+                              th:classappend="' heatmap-level-' + ${day.intensityLevel} + (${day.inSelectedYear} ? '' : ' heatmap-day-outside')"
+                              th:title="${#temporals.format(day.date, 'MMMM dd, yyyy')} + ' · ' + ${day.watchedCount} + (${day.watchedCount == 1} ? ' film' : ' films')">
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="heatmap-legend">
+            <span class="heatmap-legend-copy">Less</span>
+            <span class="heatmap-legend-swatch heatmap-level-0"></span>
+            <span class="heatmap-legend-swatch heatmap-level-1"></span>
+            <span class="heatmap-legend-swatch heatmap-level-2"></span>
+            <span class="heatmap-legend-swatch heatmap-level-3"></span>
+            <span class="heatmap-legend-swatch heatmap-level-4"></span>
+            <span class="heatmap-legend-copy">More</span>
+        </div>
     </section>
 
     <section class="report-grid">
@@ -91,40 +170,10 @@
             </ul>
         </article>
 
-        <section class="insight-ledger">
-            <article class="ledger-item" th:if="${watchlistBacklogInsight != null}">
-                <p class="section-kicker" th:text="${watchlistBacklogInsight.title}">Watchlist Backlog</p>
-                <p th:text="${watchlistBacklogInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${watchlistShameInsight != null}">
-                <p class="section-kicker" th:text="${watchlistShameInsight.title}">Watchlist Shame</p>
-                <p th:text="${watchlistShameInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${ratingBehaviorInsight != null}">
-                <p class="section-kicker" th:text="${ratingBehaviorInsight.title}">Rating Behavior</p>
-                <p th:text="${ratingBehaviorInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${personalRatingAverageInsight != null}">
-                <p class="section-kicker" th:text="${personalRatingAverageInsight.title}">Personal Rating Average</p>
-                <p th:text="${personalRatingAverageInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${bestRatedYearInsight != null}">
-                <p class="section-kicker" th:text="${bestRatedYearInsight.title}">Best Rated Year</p>
-                <p th:text="${bestRatedYearInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${viewingCadenceInsight != null}">
-                <p class="section-kicker" th:text="${viewingCadenceInsight.title}">Viewing Cadence</p>
-                <p th:text="${viewingCadenceInsight.description}">Insight description</p>
-            </article>
-
-            <article class="ledger-item" th:if="${rewatchInsight != null}">
-                <p class="section-kicker" th:text="${rewatchInsight.title}">Rewatch Habit</p>
-                <p th:text="${rewatchInsight.description}">Insight description</p>
+        <section class="insight-ledger" th:if="${!#lists.isEmpty(curatedInsights)}">
+            <article class="ledger-item" th:each="insight : ${curatedInsights}">
+                <p class="section-kicker" th:text="${insight.title}">Insight title</p>
+                <p th:text="${insight.description}">Insight description</p>
             </article>
         </section>
 
@@ -299,6 +348,68 @@
         const ratingsDistributionValues = /*[[${ratingsDistributionValues}]]*/ [];
         const watchedBySeasonLabels = /*[[${watchedBySeasonLabels}]]*/ [];
         const watchedBySeasonValues = /*[[${watchedBySeasonValues}]]*/ [];
+        const diaryHeatmapData = /*[[${diaryHeatmapData}]]*/ {};
+        const heatmapGrid = document.getElementById("heatmapGrid");
+        const heatmapYearSelect = document.getElementById("year");
+        const heatmapWatchedCount = document.getElementById("heatmapWatchedCount");
+        const heatmapActiveDays = document.getElementById("heatmapActiveDays");
+        const heatmapBusiestDay = document.getElementById("heatmapBusiestDay");
+        const heatmapLongestStreak = document.getElementById("heatmapLongestStreak");
+
+        function createHeatmapDay(day) {
+            const dayElement = document.createElement("span");
+            dayElement.className = `heatmap-day heatmap-level-${day.intensityLevel}`;
+            if (!day.inSelectedYear) {
+                dayElement.classList.add("heatmap-day-outside");
+            }
+            dayElement.title = day.tooltipLabel;
+            dayElement.setAttribute("aria-label", day.tooltipLabel);
+            return dayElement;
+        }
+
+        function createHeatmapWeek(week) {
+            const weekElement = document.createElement("div");
+            weekElement.className = "heatmap-week";
+
+            const monthLabel = document.createElement("span");
+            monthLabel.className = "heatmap-month-label";
+            monthLabel.textContent = week.monthLabel ?? "";
+            weekElement.appendChild(monthLabel);
+
+            const daysElement = document.createElement("div");
+            daysElement.className = "heatmap-days";
+            week.days.forEach((day) => daysElement.appendChild(createHeatmapDay(day)));
+            weekElement.appendChild(daysElement);
+
+            return weekElement;
+        }
+
+        function renderHeatmapYear(year) {
+            const yearData = diaryHeatmapData?.[year];
+            if (!yearData || !heatmapGrid) {
+                return;
+            }
+
+            heatmapWatchedCount.textContent = yearData.watchedCount;
+            heatmapActiveDays.textContent = yearData.activeDays;
+            heatmapBusiestDay.textContent = yearData.busiestDayLabel;
+            heatmapLongestStreak.textContent = yearData.longestStreak;
+
+            heatmapGrid.innerHTML = "";
+            yearData.weeks.forEach((week) => heatmapGrid.appendChild(createHeatmapWeek(week)));
+
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("year", String(year));
+            window.history.replaceState({}, "", nextUrl);
+        }
+
+        heatmapYearSelect?.addEventListener("change", (event) => {
+            renderHeatmapYear(event.target.value);
+        });
+
+        if (heatmapYearSelect) {
+            renderHeatmapYear(heatmapYearSelect.value);
+        }
 
         new Chart(document.getElementById("watchedByYearChart"), {
             type: "bar",

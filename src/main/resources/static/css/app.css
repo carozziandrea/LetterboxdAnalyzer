@@ -125,7 +125,8 @@ code {
 .chart-panel,
 .detail-panel,
 .sidebar-note,
-.insight-ledger {
+.insight-ledger,
+.heatmap-panel {
     padding: 26px;
 }
 
@@ -285,6 +286,173 @@ code {
     margin-bottom: 0;
     font-size: 1.25rem;
     line-height: 1.45;
+}
+
+.heatmap-panel {
+    margin-bottom: 28px;
+}
+
+.heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: end;
+}
+
+.year-selector {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+}
+
+.year-selector-label {
+    margin-bottom: 0;
+}
+
+.year-select {
+    min-width: 120px;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+}
+
+.year-select option {
+    color: #16202a;
+    background: #f3f0e8;
+}
+
+.heatmap-summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin: 10px 0 24px;
+}
+
+.year-stat {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.year-stat-detail {
+    margin-bottom: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.heatmap-shell {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.heatmap-weekday-labels {
+    display: grid;
+    grid-template-rows: 18px repeat(7, 11px);
+    gap: 4px;
+    padding-top: 3px;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.heatmap-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+    justify-content: space-between;
+    gap: 3px;
+    overflow: hidden;
+    padding-bottom: 2px;
+}
+
+.heatmap-week {
+    display: grid;
+    grid-template-rows: 18px auto;
+    gap: 3px;
+    width: 11px;
+}
+
+.heatmap-month-label {
+    display: block;
+    min-height: 18px;
+    color: var(--muted);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.heatmap-days {
+    display: grid;
+    grid-template-rows: repeat(7, 11px);
+    gap: 3px;
+}
+
+.heatmap-day {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    cursor: help;
+    box-sizing: border-box;
+}
+
+.heatmap-days .heatmap-day {
+    width: 11px;
+    height: 11px;
+    aspect-ratio: auto;
+}
+
+.heatmap-day-outside {
+    opacity: 0.28;
+}
+
+.heatmap-level-0 {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.heatmap-level-1 {
+    background: rgba(64, 188, 244, 0.24);
+}
+
+.heatmap-level-2 {
+    background: rgba(64, 188, 244, 0.45);
+}
+
+.heatmap-level-3 {
+    background: rgba(255, 128, 0, 0.75);
+}
+
+.heatmap-level-4 {
+    background: var(--green);
+}
+
+.heatmap-legend {
+    display: grid;
+    grid-template-columns: auto repeat(5, 11px) auto;
+    gap: 8px;
+    align-items: center;
+    justify-content: end;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.heatmap-legend-copy {
+    margin: 0 2px;
+}
+
+.heatmap-legend-swatch {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-sizing: border-box;
 }
 
 .report-grid {
@@ -467,5 +635,44 @@ canvas {
     .stats-ribbon {
         grid-template-columns: 1fr;
         gap: 12px;
+    }
+
+    .heatmap-header,
+    .heatmap-summary-row {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .heatmap-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .heatmap-weekday-labels {
+        display: none;
+    }
+
+    .heatmap-grid {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        justify-content: start;
+    }
+
+    .heatmap-week {
+        width: 12px;
+        min-width: 12px;
+    }
+
+    .heatmap-days {
+        grid-template-rows: repeat(7, 12px);
+    }
+
+    .heatmap-days .heatmap-day {
+        width: 12px;
+        height: 12px;
+    }
+
+    .heatmap-legend {
+        justify-content: start;
     }
 }

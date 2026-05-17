@@ -1,5 +1,6 @@
 package com.andrea.letterboxdanalyzer.service;
 
+import com.andrea.letterboxdanalyzer.model.DiaryYearSummary;
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.model.RatingEntry;
 import com.andrea.letterboxdanalyzer.model.Season;
@@ -22,6 +23,50 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class StatsService {
+
+    public List<Integer> findAvailableDiaryYears(LetterboxdDataset dataset) {
+        return dataset.getWatchedEntries().stream()
+                .map(entry -> entry.getWatchedDate().getYear())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    public Map<LocalDate, Long> countWatchedByDateForYear(LetterboxdDataset dataset, int year) {
+        Map<LocalDate, Long> watchedByDate = new TreeMap<>();
+
+        for (WatchedEntry entry : dataset.getWatchedEntries()) {
+            if (entry.getWatchedDate().getYear() != year) {
+                continue;
+            }
+
+            LocalDate watchedDate = entry.getWatchedDate();
+            watchedByDate.put(watchedDate, watchedByDate.getOrDefault(watchedDate, 0L) + 1);
+        }
+
+        return watchedByDate;
+    }
+
+    public DiaryYearSummary summarizeDiaryYear(LetterboxdDataset dataset, int year) {
+        Map<LocalDate, Long> watchedByDate = countWatchedByDateForYear(dataset, year);
+        int watchedCount = watchedByDate.values().stream()
+                .mapToInt(Long::intValue)
+                .sum();
+        int activeDays = watchedByDate.size();
+        Map.Entry<LocalDate, Long> busiestDay = watchedByDate.entrySet().stream()
+                .max(Map.Entry.<LocalDate, Long>comparingByValue()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .orElse(null);
+
+        return new DiaryYearSummary(
+                year,
+                watchedCount,
+                activeDays,
+                busiestDay != null ? busiestDay.getKey() : null,
+                busiestDay != null ? busiestDay.getValue() : 0,
+                findLongestWatchedStreakForYear(dataset, year)
+        );
+    }
 
     public Map<Integer, Long> countWatchedByYear(LetterboxdDataset dataset) {
         Map<Integer, Long> watchedByYear = new TreeMap<>();
@@ -151,12 +196,25 @@ public class StatsService {
     }
 
     public int findLongestWatchedStreak(LetterboxdDataset dataset) {
+        return findLongestStreak(dataset.getWatchedEntries().stream()
+                .map(WatchedEntry::getWatchedDate)
+                .sorted()
+                .distinct()
+                .toList());
+    }
+
+    public int findLongestWatchedStreakForYear(LetterboxdDataset dataset, int year) {
         List<LocalDate> watchedDates = dataset.getWatchedEntries().stream()
                 .map(WatchedEntry::getWatchedDate)
+                .filter(date -> date.getYear() == year)
                 .sorted()
                 .distinct()
                 .toList();
 
+        return findLongestStreak(watchedDates);
+    }
+
+    private int findLongestStreak(List<LocalDate> watchedDates) {
         if (watchedDates.isEmpty()) {
             return 0;
         }

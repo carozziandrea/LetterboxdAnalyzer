@@ -1,5 +1,6 @@
 package com.andrea.letterboxdanalyzer.service;
 
+import com.andrea.letterboxdanalyzer.model.DiaryYearSummary;
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.model.RatingEntry;
 import com.andrea.letterboxdanalyzer.model.Season;
@@ -43,6 +44,70 @@ class StatsServiceTest {
                 Map.entry(2024, 2L),
                 Map.entry(2025, 1L)
         );
+    }
+
+    @Test
+    void shouldFindAvailableDiaryYearsInAscendingOrder() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2025, 1, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2025, 3, 12)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2023, 4, 13))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        List<Integer> availableYears = statsService.findAvailableDiaryYears(dataset);
+
+        assertThat(availableYears).containsExactly(2023, 2024, 2025);
+    }
+
+    @Test
+    void shouldCountWatchedEntriesByDateForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 2, 12))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Map<LocalDate, Long> watchedByDate = statsService.countWatchedByDateForYear(dataset, 2024);
+
+        assertThat(watchedByDate).containsExactly(
+                Map.entry(LocalDate.of(2024, 2, 10), 2L),
+                Map.entry(LocalDate.of(2024, 2, 12), 1L)
+        );
+    }
+
+    @Test
+    void shouldSummarizeDiaryYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Five", 2004, LocalDate.of(2024, 2, 15)),
+                        new WatchedEntry("Six", 2005, LocalDate.of(2025, 1, 1))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        DiaryYearSummary summary = statsService.summarizeDiaryYear(dataset, 2024);
+
+        assertThat(summary.getYear()).isEqualTo(2024);
+        assertThat(summary.getWatchedCount()).isEqualTo(5);
+        assertThat(summary.getActiveDays()).isEqualTo(4);
+        assertThat(summary.getBusiestDay()).isEqualTo(LocalDate.of(2024, 2, 10));
+        assertThat(summary.getBusiestDayCount()).isEqualTo(2);
+        assertThat(summary.getLongestStreak()).isEqualTo(3);
     }
 
     @Test

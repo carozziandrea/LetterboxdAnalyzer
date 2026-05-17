@@ -1,6 +1,11 @@
 package com.andrea.letterboxdanalyzer.controller;
 
 import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
+import com.andrea.letterboxdanalyzer.model.DiaryHeatmapCell;
+import com.andrea.letterboxdanalyzer.model.DiaryHeatmapWeek;
+import com.andrea.letterboxdanalyzer.model.DiaryHeatmapYearView;
+import com.andrea.letterboxdanalyzer.model.DiaryYearSummary;
+import com.andrea.letterboxdanalyzer.model.Insight;
 import com.andrea.letterboxdanalyzer.model.Season;
 import com.andrea.letterboxdanalyzer.model.TmdbEnrichmentSummary;
 import com.andrea.letterboxdanalyzer.model.WatchlistEntry;
@@ -20,14 +25,21 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 @Controller
 public class UploadController {
+
+    private static final DateTimeFormatter LONG_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("MMMM dd, uuuu", Locale.ENGLISH);
 
     private final LetterboxdZipService letterboxdZipService;
     private final CsvImportService csvImportService;
@@ -77,12 +89,22 @@ public class UploadController {
     }
 
     @GetMapping("/summary")
-    public String showSummaryPage(HttpSession session, Model model) {
+    public String showSummaryPage(
+            @RequestParam(name = "year", required = false) Integer selectedYearParam,
+            HttpSession session,
+            Model model
+    ) {
         LetterboxdDataset dataset = (LetterboxdDataset) session.getAttribute("dataset");
 
         if (dataset == null) {
             return "redirect:/";
         }
+
+        List<Integer> availableDiaryYears = statsService.findAvailableDiaryYears(dataset);
+        Integer selectedDiaryYear = resolveSelectedDiaryYear(selectedYearParam, availableDiaryYears);
+        DiaryYearSummary diaryYearSummary = selectedDiaryYear != null
+                ? statsService.summarizeDiaryYear(dataset, selectedDiaryYear)
+                : new DiaryYearSummary(0, 0, 0, null, 0, 0);
 
         Map<Integer, Long> watchedByYear = statsService.countWatchedByYear(dataset);
         Map<Double, Long> ratingsDistribution = statsService.countRatingsDistribution(dataset);
@@ -95,6 +117,13 @@ public class UploadController {
         model.addAttribute("watchedCount", dataset.getWatchedEntries().size());
         model.addAttribute("ratingCount", dataset.getRatingEntries().size());
         model.addAttribute("watchlistCount", dataset.getWatchlistEntries().size());
+        model.addAttribute("availableDiaryYears", availableDiaryYears);
+        model.addAttribute("selectedDiaryYear", selectedDiaryYear);
+        model.addAttribute("diaryYearSummary", diaryYearSummary);
+        model.addAttribute("diaryHeatmapWeeks", selectedDiaryYear != null
+                ? buildDiaryHeatmapWeeks(statsService.countWatchedByDateForYear(dataset, selectedDiaryYear), selectedDiaryYear)
+                : List.of());
+        model.addAttribute("diaryHeatmapData", buildDiaryHeatmapData(dataset, availableDiaryYears));
         model.addAttribute("watchedByYear", watchedByYear);
         model.addAttribute("ratingsDistribution", ratingsDistribution);
         model.addAttribute("watchedBySeason", watchedBySeason);
@@ -116,14 +145,8 @@ public class UploadController {
         model.addAttribute("tmdbRuntimeSummary", tmdbSummary != null ? formatRuntime(tmdbSummary.getTotalRuntimeMinutes()) : "Unavailable");
         model.addAttribute("tmdbGenreBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getGenreCounts(), 5) : List.of());
         model.addAttribute("tmdbDirectorBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getDirectorCounts(), 5) : List.of());
-        model.addAttribute("watchlistShameInsight", insightService.generateWatchlistShameInsight(dataset).orElse(null));
-        model.addAttribute("personalRatingAverageInsight", insightService.generatePersonalRatingAverageInsight(dataset).orElse(null));
-        model.addAttribute("bestRatedYearInsight", insightService.generateBestRatedYearInsight(dataset).orElse(null));
         model.addAttribute("seasonalityInsight", insightService.generateSeasonalityInsight(dataset).orElse(null));
-        model.addAttribute("watchlistBacklogInsight", insightService.generateWatchlistBacklogInsight(dataset, LocalDate.now()).orElse(null));
-        model.addAttribute("ratingBehaviorInsight", insightService.generateRatingBehaviorInsight(dataset).orElse(null));
-        model.addAttribute("viewingCadenceInsight", insightService.generateViewingCadenceInsight(dataset).orElse(null));
-        model.addAttribute("rewatchInsight", insightService.generateRewatchInsight(dataset).orElse(null));
+        model.addAttribute("curatedInsights", buildCuratedInsights(dataset));
         model.addAttribute("watchedByYearLabels", watchedByYear.keySet());
         model.addAttribute("watchedByYearValues", watchedByYear.values());
         model.addAttribute("ratingsDistributionLabels", ratingsDistribution.keySet());
@@ -131,6 +154,128 @@ public class UploadController {
         model.addAttribute("watchedBySeasonLabels", seasonLabels(watchedBySeason));
         model.addAttribute("watchedBySeasonValues", watchedBySeason.values());
         return "summary";
+    }
+
+    private List<Insight> buildCuratedInsights(LetterboxdDataset dataset) {
+        List<Insight> curatedInsights = new ArrayList<>();
+        insightService.generateWatchlistShameInsight(dataset).ifPresent(curatedInsights::add);
+        insightService.generateWatchlistBacklogInsight(dataset, LocalDate.now()).ifPresent(curatedInsights::add);
+        insightService.generateBestRatedYearInsight(dataset).ifPresent(curatedInsights::add);
+        insightService.generateRatingBehaviorInsight(dataset).ifPresent(curatedInsights::add);
+        insightService.generateViewingCadenceInsight(dataset).ifPresent(curatedInsights::add);
+        insightService.generateRewatchInsight(dataset).ifPresent(curatedInsights::add);
+        return curatedInsights;
+    }
+
+    private Integer resolveSelectedDiaryYear(Integer selectedYearParam, List<Integer> availableDiaryYears) {
+        if (availableDiaryYears.isEmpty()) {
+            return null;
+        }
+
+        if (selectedYearParam != null && availableDiaryYears.contains(selectedYearParam)) {
+            return selectedYearParam;
+        }
+
+        return availableDiaryYears.getLast();
+    }
+
+    private Map<Integer, DiaryHeatmapYearView> buildDiaryHeatmapData(
+            LetterboxdDataset dataset,
+            List<Integer> availableDiaryYears
+    ) {
+        Map<Integer, DiaryHeatmapYearView> heatmapDataByYear = new LinkedHashMap<>();
+
+        for (Integer year : availableDiaryYears) {
+            DiaryYearSummary yearSummary = statsService.summarizeDiaryYear(dataset, year);
+            List<DiaryHeatmapWeek> weeks = buildDiaryHeatmapWeeks(
+                    statsService.countWatchedByDateForYear(dataset, year),
+                    year
+            );
+
+            heatmapDataByYear.put(year, new DiaryHeatmapYearView(
+                    year,
+                    yearSummary.getWatchedCount(),
+                    yearSummary.getActiveDays(),
+                    formatBusiestDay(yearSummary),
+                    yearSummary.getLongestStreak(),
+                    weeks
+            ));
+        }
+
+        return heatmapDataByYear;
+    }
+
+    private List<DiaryHeatmapWeek> buildDiaryHeatmapWeeks(Map<LocalDate, Long> watchedByDate, int year) {
+        LocalDate yearStart = LocalDate.of(year, Month.JANUARY, 1);
+        LocalDate yearEnd = LocalDate.of(year, Month.DECEMBER, 31);
+        LocalDate gridStart = yearStart.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate gridEnd = yearEnd.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+        long maxCount = watchedByDate.values().stream()
+                .mapToLong(Long::longValue)
+                .max()
+                .orElse(0);
+
+        List<DiaryHeatmapWeek> weeks = new ArrayList<>();
+        List<DiaryHeatmapCell> currentWeek = new ArrayList<>();
+
+        for (LocalDate date = gridStart; !date.isAfter(gridEnd); date = date.plusDays(1)) {
+            int watchedCount = watchedByDate.getOrDefault(date, 0L).intValue();
+            currentWeek.add(new DiaryHeatmapCell(
+                    date,
+                    formatHeatmapTooltip(date, watchedCount),
+                    watchedCount,
+                    toIntensityLevel(watchedCount, maxCount),
+                    date.getYear() == year
+            ));
+
+            if (currentWeek.size() == 7) {
+                weeks.add(new DiaryHeatmapWeek(resolveMonthLabel(currentWeek, year), currentWeek));
+                currentWeek = new ArrayList<>();
+            }
+        }
+
+        return weeks;
+    }
+
+    private String formatHeatmapTooltip(LocalDate date, int watchedCount) {
+        return "%s - %d %s".formatted(
+                date.format(LONG_DATE_FORMATTER),
+                watchedCount,
+                watchedCount == 1 ? "film" : "films"
+        );
+    }
+
+    private String formatBusiestDay(DiaryYearSummary summary) {
+        if (summary.getBusiestDay() == null) {
+            return "No entries yet";
+        }
+
+        return "%s (%d)".formatted(
+                summary.getBusiestDay().format(DateTimeFormatter.ofPattern("MMMM dd", Locale.ENGLISH)),
+                summary.getBusiestDayCount()
+        );
+    }
+
+    private String resolveMonthLabel(List<DiaryHeatmapCell> weekDays, int year) {
+        return weekDays.stream()
+                .map(DiaryHeatmapCell::getDate)
+                .filter(date -> date.getYear() == year && date.getDayOfMonth() == 1)
+                .findFirst()
+                .map(date -> date.getMonth().getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH))
+                .orElse("");
+    }
+
+    private int toIntensityLevel(int watchedCount, long maxCount) {
+        if (watchedCount == 0 || maxCount == 0) {
+            return 0;
+        }
+
+        if (watchedCount == maxCount) {
+            return 4;
+        }
+
+        double normalizedValue = (watchedCount * 4.0) / maxCount;
+        return Math.max(1, (int) Math.ceil(normalizedValue));
     }
 
     private List<String> seasonLabels(Map<Season, Long> watchedBySeason) {

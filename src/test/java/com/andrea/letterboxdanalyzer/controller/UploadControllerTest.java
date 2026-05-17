@@ -134,11 +134,18 @@ class UploadControllerTest {
     @Test
     void shouldRenderSummaryPageWhenDatasetExistsInSession() throws Exception {
         LetterboxdDataset dataset = new LetterboxdDataset(
-                List.of(new com.andrea.letterboxdanalyzer.model.WatchedEntry(
-                        "La Haine",
-                        1995,
-                        java.time.LocalDate.of(2024, 2, 10)
-                )),
+                List.of(
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "La Haine",
+                                1995,
+                                java.time.LocalDate.of(2024, 2, 10)
+                        ),
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "Heat",
+                                1995,
+                                java.time.LocalDate.of(2025, 1, 5)
+                        )
+                ),
                 List.of(new com.andrea.letterboxdanalyzer.model.RatingEntry("La Haine", 1995, 4.5)),
                 List.of()
         );
@@ -146,15 +153,46 @@ class UploadControllerTest {
         mockMvc.perform(get("/summary").sessionAttr("dataset", dataset))
                 .andExpect(status().isOk())
                 .andExpect(view().name("summary"))
-                .andExpect(model().attribute("watchedCount", 1))
+                .andExpect(model().attribute("watchedCount", 2))
                 .andExpect(model().attribute("ratingCount", 1))
                 .andExpect(model().attribute("watchlistCount", 0))
                 .andExpect(model().attributeExists(
-                        "personalRatingAverageInsight",
+                        "availableDiaryYears",
+                        "selectedDiaryYear",
+                        "diaryYearSummary",
+                        "diaryHeatmapWeeks",
+                        "curatedInsights",
                         "watchedByYearLabels",
                         "ratingsDistributionLabels",
                         "watchedBySeasonLabels"
-                ));
+                ))
+                .andExpect(model().attribute("selectedDiaryYear", 2025));
+    }
+
+    @Test
+    void shouldRenderSummaryPageForSelectedDiaryYear() throws Exception {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "La Haine",
+                                1995,
+                                java.time.LocalDate.of(2024, 2, 10)
+                        ),
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "Heat",
+                                1995,
+                                java.time.LocalDate.of(2025, 1, 5)
+                        )
+                ),
+                List.of(),
+                List.of()
+        );
+
+        mockMvc.perform(get("/summary").param("year", "2024").sessionAttr("dataset", dataset))
+                .andExpect(status().isOk())
+                .andExpect(view().name("summary"))
+                .andExpect(model().attribute("selectedDiaryYear", 2024))
+                .andExpect(model().attributeExists("diaryYearSummary", "diaryHeatmapWeeks"));
     }
 
     @Test

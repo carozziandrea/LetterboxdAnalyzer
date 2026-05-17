@@ -7,3 +7,5 @@
 Thumbs.db
 Desktop.ini
 /src/main/resources/application-local.properties
+data/letterboxd-cache.mv.db
+data/letterboxd-cache.lock.db
