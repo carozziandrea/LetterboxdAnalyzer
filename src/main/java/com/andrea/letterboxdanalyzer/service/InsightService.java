@@ -78,7 +78,7 @@ public class InsightService {
 
                     return new Insight(
                             "Best Rated Year",
-                            "Your highest average rated watching year was %d with an average rating of %s stars."
+                            "Your strongest watching year was %d, averaging %s stars."
                                     .formatted(bestYear.getKey(), formattedAverage)
                     );
                 });
@@ -107,8 +107,8 @@ public class InsightService {
                 + watchedBySeason.getOrDefault(Season.SUMMER, 0L);
 
         String description = coldWeatherCount > warmWeatherCount
-                ? "You seem to watch more films when the weather cools down. %s leads with %d entries."
-                : "You seem to watch more films in brighter months. %s leads with %d entries.";
+                ? "Your diary leans toward cooler months. %s leads with %d entries."
+                : "Your diary leans toward brighter months. %s leads with %d entries.";
 
         return Optional.of(new Insight(
                 "Seasonality",
@@ -131,7 +131,7 @@ public class InsightService {
 
         return Optional.of(new Insight(
                 "Watchlist Backlog",
-                "You still have %d watchlist %s from more than three years ago."
+                "You still have %d watchlist %s waiting for more than three years."
                         .formatted(olderThanThreeYears, olderThanThreeYears == 1 ? "entry" : "entries")
         ));
     }
@@ -152,8 +152,8 @@ public class InsightService {
 
         double shareAtLeastFour = (ratingsAtLeastFour * 100.0) / dataset.getRatingEntries().size();
         String opening = averageRating >= 4.0
-                ? "You rate pretty warmly overall."
-                : "You rate a little more selectively overall.";
+                ? "You rate with a generous hand."
+                : "You rate a little more selectively.";
 
         return Optional.of(new Insight(
                 "Rating Behavior",
@@ -180,7 +180,7 @@ public class InsightService {
 
         return Optional.of(new Insight(
                 "Viewing Cadence",
-                "Your busiest stretch was %s with %d films, and %s tends to be your favorite day to watch. Longest streak: %d days."
+                "%s was your busiest month with %d films, and %s looks like your natural movie day. Longest streak: %d days."
                         .formatted(monthLabel, mostWatchedMonth.get().getValue(), dayLabel, longestStreak)
         ));
     }
@@ -196,7 +196,7 @@ public class InsightService {
 
         Optional<Map.Entry<String, Long>> mostUsedTag = findMostUsedTag(dataset);
         String description = mostUsedTag.isPresent()
-                ? "You logged %d rewatches, and your most recurring tag is \"%s\"."
+                ? "You logged %d rewatches, and the tag you return to most is \"%s\"."
                     .formatted(rewatchCount, mostUsedTag.get().getKey())
                 : "You logged %d rewatches, so some favorites are clearly worth revisiting."
                     .formatted(rewatchCount);

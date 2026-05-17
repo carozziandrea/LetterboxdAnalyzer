@@ -101,7 +101,7 @@ class InsightServiceTest {
         assertThat(insight).isPresent();
         assertThat(insight.get().getTitle()).isEqualTo("Best Rated Year");
         assertThat(insight.get().getDescription())
-                .isEqualTo("Your highest average rated watching year was 2025 with an average rating of 4.8 stars.");
+                .isEqualTo("Your strongest watching year was 2025, averaging 4.8 stars.");
     }
 
     @Test
@@ -139,7 +139,7 @@ class InsightServiceTest {
         assertThat(insight).isPresent();
         assertThat(insight.get().getTitle()).isEqualTo("Seasonality");
         assertThat(insight.get().getDescription())
-                .isEqualTo("You seem to watch more films when the weather cools down. Autumn leads with 3 entries.");
+                .isEqualTo("Your diary leans toward cooler months. Autumn leads with 3 entries.");
     }
 
     @Test
@@ -170,7 +170,7 @@ class InsightServiceTest {
 
         assertThat(insight).isPresent();
         assertThat(insight.get().getDescription())
-                .isEqualTo("You still have 1 watchlist entry from more than three years ago.");
+                .isEqualTo("You still have 1 watchlist entry waiting for more than three years.");
     }
 
     @Test
@@ -190,7 +190,7 @@ class InsightServiceTest {
 
         assertThat(insight).isPresent();
         assertThat(insight.get().getDescription())
-                .isEqualTo("You rate pretty warmly overall. 75% of your ratings are 4.0 stars or higher.");
+                .isEqualTo("You rate with a generous hand. 75% of your ratings are 4.0 stars or higher.");
     }
 
     @Test
@@ -210,7 +210,7 @@ class InsightServiceTest {
 
         assertThat(insight).isPresent();
         assertThat(insight.get().getDescription())
-                .isEqualTo("Your busiest stretch was February 2024 with 4 films, and Monday tends to be your favorite day to watch. Longest streak: 3 days.");
+                .isEqualTo("February 2024 was your busiest month with 4 films, and Monday looks like your natural movie day. Longest streak: 3 days.");
     }
 
     @Test
@@ -229,6 +229,6 @@ class InsightServiceTest {
 
         assertThat(insight).isPresent();
         assertThat(insight.get().getDescription())
-                .isEqualTo("You logged 2 rewatches, and your most recurring tag is \"comfort\".");
+                .isEqualTo("You logged 2 rewatches, and the tag you return to most is \"comfort\".");
     }
 }
