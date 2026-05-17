@@ -406,6 +406,31 @@ canvas {
     font-style: italic;
 }
 
+.app-footer {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.tmdb-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.tmdb-credit:hover {
+    color: var(--text);
+}
+
+.tmdb-logo {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
 .ledger-item {
     padding: 18px 0;
     border-top: 1px solid var(--line);

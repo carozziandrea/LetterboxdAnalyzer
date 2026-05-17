@@ -19,11 +19,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public class TmdbEnrichmentService {
 
     private final MovieMetadataClient movieMetadataClient;
+    private final TmdbCacheStore tmdbCacheStore;
     private final TmdbProperties tmdbProperties;
     private final Map<String, Optional<TmdbMovieDetails>> detailsCache = new ConcurrentHashMap<>();
 
-    public TmdbEnrichmentService(MovieMetadataClient movieMetadataClient, TmdbProperties tmdbProperties) {
+    public TmdbEnrichmentService(
+            MovieMetadataClient movieMetadataClient,
+            TmdbCacheStore tmdbCacheStore,
+            TmdbProperties tmdbProperties
+    ) {
         this.movieMetadataClient = movieMetadataClient;
+        this.tmdbCacheStore = tmdbCacheStore;
         this.tmdbProperties = tmdbProperties;
     }
 
@@ -46,10 +52,7 @@ public class TmdbEnrichmentService {
 
         for (int index = 0; index < inspectedEntries; index++) {
             WatchedEntry entry = uniqueEntries.get(index);
-            Optional<TmdbMovieDetails> maybeDetails = detailsCache.computeIfAbsent(
-                    movieKey(entry.getTitle(), entry.getReleaseYear()),
-                    ignored -> movieMetadataClient.findMovieDetails(entry.getTitle(), entry.getReleaseYear())
-            );
+            Optional<TmdbMovieDetails> maybeDetails = loadMovieDetails(entry);
 
             if (maybeDetails.isEmpty()) {
                 continue;
@@ -80,6 +83,23 @@ public class TmdbEnrichmentService {
                 sortCountsDescending(genreCounts),
                 sortCountsDescending(directorCounts)
         ));
+    }
+
+    private Optional<TmdbMovieDetails> loadMovieDetails(WatchedEntry entry) {
+        String movieKey = movieKey(entry.getTitle(), entry.getReleaseYear());
+
+        return detailsCache.computeIfAbsent(movieKey, ignored -> {
+            Optional<TmdbMovieDetails> cachedDetails = tmdbCacheStore.findMovieDetails(movieKey);
+            if (cachedDetails.isPresent()) {
+                return cachedDetails;
+            }
+
+            Optional<TmdbMovieDetails> fetchedDetails = movieMetadataClient.findMovieDetails(entry.getTitle(), entry.getReleaseYear());
+            fetchedDetails.ifPresent(details ->
+                    tmdbCacheStore.saveMovieDetails(movieKey, entry.getTitle(), entry.getReleaseYear(), details)
+            );
+            return fetchedDetails;
+        });
     }
 
     private Map<String, Long> sortCountsDescending(Map<String, Long> counts) {

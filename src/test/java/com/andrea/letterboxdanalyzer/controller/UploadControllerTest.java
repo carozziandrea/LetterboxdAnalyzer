@@ -6,6 +6,7 @@ import com.andrea.letterboxdanalyzer.service.InsightService;
 import com.andrea.letterboxdanalyzer.service.LetterboxdZipService;
 import com.andrea.letterboxdanalyzer.service.MovieMetadataClient;
 import com.andrea.letterboxdanalyzer.service.StatsService;
+import com.andrea.letterboxdanalyzer.service.TmdbCacheStore;
 import com.andrea.letterboxdanalyzer.service.TmdbEnrichmentService;
 import com.andrea.letterboxdanalyzer.config.TmdbProperties;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +47,21 @@ class UploadControllerTest {
         StatsService statsService = new StatsService();
         InsightService insightService = new InsightService();
         TmdbProperties tmdbProperties = new TmdbProperties();
+        TmdbCacheStore tmdbCacheStore = new TmdbCacheStore() {
+            @Override
+            public java.util.Optional<com.andrea.letterboxdanalyzer.model.TmdbMovieDetails> findMovieDetails(String movieKey) {
+                return java.util.Optional.empty();
+            }
+
+            @Override
+            public void saveMovieDetails(
+                    String movieKey,
+                    String title,
+                    Integer releaseYear,
+                    com.andrea.letterboxdanalyzer.model.TmdbMovieDetails details
+            ) {
+            }
+        };
         TmdbEnrichmentService tmdbEnrichmentService = new TmdbEnrichmentService(new MovieMetadataClient() {
             @Override
             public boolean isConfigured() {
@@ -56,7 +72,7 @@ class UploadControllerTest {
             public java.util.Optional<com.andrea.letterboxdanalyzer.model.TmdbMovieDetails> findMovieDetails(String title, Integer releaseYear) {
                 return java.util.Optional.empty();
             }
-        }, tmdbProperties);
+        }, tmdbCacheStore, tmdbProperties);
         UploadController uploadController = new UploadController(
                 letterboxdZipService,
                 csvImportService,

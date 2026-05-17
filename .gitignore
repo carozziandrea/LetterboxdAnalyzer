@@ -6,3 +6,4 @@
 *.log
 Thumbs.db
 Desktop.ini
+/src/main/resources/application-local.properties
