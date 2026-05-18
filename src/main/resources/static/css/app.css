@@ -105,6 +105,14 @@ code {
     font-size: 1.05rem;
 }
 
+.review-generated-note {
+    margin-top: 14px;
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+}
+
 .masthead-side {
     display: grid;
     gap: 16px;
@@ -563,6 +571,16 @@ code {
     font-size: 1.04rem;
 }
 
+.review-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.review-section-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
 .heatmap-year-context,
 .heatmap-year-notes {
     min-width: 0;
@@ -859,5 +877,179 @@ canvas {
 
     .heatmap-legend {
         justify-content: start;
+    }
+}
+
+@media print {
+    :root {
+        color-scheme: light;
+        --page: #ffffff;
+        --page-soft: #ffffff;
+        --paper: #ffffff;
+        --paper-strong: #ffffff;
+        --line: rgba(17, 24, 39, 0.12);
+        --line-strong: rgba(17, 24, 39, 0.22);
+        --text: #111827;
+        --muted: #4b5563;
+        --blue-soft: rgba(64, 188, 244, 0.08);
+        --shadow: none;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    main.page-shell {
+        max-width: none;
+        padding: 0;
+    }
+
+    .print-hidden,
+    .app-footer {
+        display: none !important;
+    }
+
+    .masthead,
+    .review-stats-ribbon,
+    .review-story-grid,
+    .review-tmdb-grid,
+    .review-heatmap-layout,
+    .heatmap-summary-row,
+    .heatmap-context-grid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .masthead {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(17, 24, 39, 0.18);
+    }
+
+    .masthead h1 {
+        color: #111827;
+        max-width: none;
+        font-size: 34pt;
+        line-height: 0.98;
+    }
+
+    .eyebrow,
+    .section-kicker,
+    .kpi-label {
+        color: #047857;
+    }
+
+    .panel,
+    .year-note,
+    .sidebar-note,
+    .insight-ledger {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid rgba(17, 24, 39, 0.12);
+        box-shadow: none !important;
+    }
+
+    .review-observation {
+        background: #f3f8f6 !important;
+        border-left-color: #047857;
+    }
+
+    .kpi-value,
+    .kpi-value-small,
+    .year-stat-detail,
+    .detail-stats dd,
+    .year-note-title {
+        color: #111827 !important;
+    }
+
+    .masthead-copy,
+    .review-subtitle,
+    .review-generated-note,
+    .year-note-copy,
+    .review-note-copy,
+    .review-closing-copy,
+    .field-help,
+    .fallback-list,
+    .empty-note,
+    .detail-stats dt,
+    .heatmap-weekday-labels,
+    .heatmap-month-label,
+    .heatmap-legend,
+    .tmdb-credit,
+    .year-review-link {
+        color: #4b5563 !important;
+    }
+
+    .stats-ribbon,
+    .review-stats-ribbon,
+    .review-story-grid,
+    .review-tmdb-grid {
+        gap: 14px;
+    }
+
+    .stat-block {
+        padding: 12px 0 14px;
+    }
+
+    .review-heatmap-panel,
+    .detail-card,
+    .tmdb-panel {
+        padding: 18px;
+    }
+
+    .review-heatmap-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .review-year-notes {
+        padding-left: 0;
+    }
+
+    .heatmap-grid {
+        overflow: visible;
+        justify-content: start;
+    }
+
+    .heatmap-day {
+        border-color: rgba(17, 24, 39, 0.08);
+    }
+
+    .heatmap-level-0 {
+        background: #e5e7eb;
+    }
+
+    .heatmap-level-1 {
+        background: #bae6fd;
+    }
+
+    .heatmap-level-2 {
+        background: #7dd3fc;
+    }
+
+    .heatmap-level-3 {
+        background: #f59e0b;
+    }
+
+    .heatmap-level-4 {
+        background: #22c55e;
+    }
+
+    .heatmap-day-outside {
+        opacity: 0.18;
+    }
+
+    .review-closing {
+        margin-top: 18px;
+        padding-top: 14px;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
     }
 }
