@@ -348,6 +348,16 @@ code {
     justify-items: start;
 }
 
+.year-review-link {
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.year-review-link:hover {
+    color: var(--text);
+}
+
 .year-selector-label {
     margin-bottom: 0;
 }
@@ -507,6 +517,50 @@ code {
 
 .review-year-notes {
     padding-left: 6px;
+}
+
+.review-story-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 22px;
+}
+
+.review-note-block {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.review-note-copy {
+    margin-bottom: 0;
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+.review-tmdb-panel {
+    margin-top: 22px;
+}
+
+.review-tmdb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 16px;
+}
+
+.review-closing {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.review-closing-copy {
+    max-width: 58rem;
+    margin-bottom: 0;
+    color: var(--muted);
+    line-height: 1.75;
+    font-size: 1.04rem;
 }
 
 .heatmap-year-context,
@@ -750,7 +804,9 @@ canvas {
     .upload-editorial-layout,
     .report-grid,
     .detail-collection,
-    .review-heatmap-layout {
+    .review-heatmap-layout,
+    .review-story-grid,
+    .review-tmdb-grid {
         grid-template-columns: 1fr;
     }
 

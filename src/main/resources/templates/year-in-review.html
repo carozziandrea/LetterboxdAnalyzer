@@ -164,6 +164,124 @@
             </aside>
         </div>
     </section>
+
+    <section class="review-story-grid">
+        <article class="panel detail-card">
+            <div class="section-head">
+                <p class="section-kicker">Ratings and rhythm</p>
+                <h2>How the year played out</h2>
+            </div>
+
+            <dl class="detail-stats">
+                <div>
+                    <dt>Average rating</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.averageRatingLabel : 'Not enough rated entries yet'}">
+                        4.1 stars
+                    </dd>
+                </div>
+                <div>
+                    <dt>Ratings at 4.0+</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.highRatingPercentageLabel : '0%'}">
+                        67%
+                    </dd>
+                </div>
+                <div>
+                    <dt>Busiest month</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.busiestMonthLabel : 'No viewing data'}">
+                        November 2024 (18 films)
+                    </dd>
+                </div>
+                <div>
+                    <dt>Favorite day</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.favoriteDayLabel : 'No viewing data'}">
+                        Sunday (14 entries)
+                    </dd>
+                </div>
+                <div>
+                    <dt>Active-day ratio</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.activeDayRatioLabel : '0% of days active'}">
+                        32% of days active
+                    </dd>
+                </div>
+            </dl>
+        </article>
+
+        <article class="panel detail-card">
+            <div class="section-head">
+                <p class="section-kicker">Watchlist and revisits</p>
+                <h2>The leftovers and returns</h2>
+            </div>
+
+            <dl class="detail-stats">
+                <div>
+                    <dt>Rewatches</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.rewatchCount : 0}">
+                        0
+                    </dd>
+                </div>
+                <div>
+                    <dt>Tagged entries</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.taggedEntriesCount : 0}">
+                        0
+                    </dd>
+                </div>
+                <div>
+                    <dt>Most used tag</dt>
+                    <dd th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.mostUsedTag : 'None yet'}">
+                        None yet
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="review-note-block" th:if="${seasonalityInsight != null}">
+                <p class="section-kicker" th:text="${seasonalityInsight.title}">Seasonality</p>
+                <p class="review-note-copy" th:text="${seasonalityInsight.description}">
+                    Your diary leans toward cooler months.
+                </p>
+            </div>
+        </article>
+    </section>
+
+    <section class="panel detail-card review-tmdb-panel" th:if="${tmdbConfigured and tmdbSummary != null}">
+        <div class="section-head">
+            <p class="section-kicker">TMDB enrichment</p>
+            <h2>Runtime, genres, directors</h2>
+        </div>
+
+        <dl class="detail-stats">
+            <div>
+                <dt>Inspected films</dt>
+                <dd th:text="${tmdbSummary.inspectedEntries} + ' / ' + ${tmdbSummary.totalCandidateEntries}">0 / 0</dd>
+            </div>
+            <div>
+                <dt>Total runtime watched</dt>
+                <dd th:text="${tmdbRuntimeSummary}">0 hours</dd>
+            </div>
+        </dl>
+
+        <div class="review-tmdb-grid">
+            <div>
+                <h3>Top genres</h3>
+                <ul class="fallback-list compact-list">
+                    <li th:each="entry : ${tmdbGenreBreakdown}" th:text="${entry}">Drama - 5</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3>Top directors</h3>
+                <ul class="fallback-list compact-list">
+                    <li th:each="entry : ${tmdbDirectorBreakdown}" th:text="${entry}">Michael Mann - 3</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="review-closing">
+        <p class="section-kicker">Closing note</p>
+        <p class="review-closing-copy">
+            A year like this reads best as a pattern of returns: certain months tighten up, certain days become familiar, and the diary starts to feel less like a list and more like a rhythm.
+        </p>
+    </section>
 </main>
 </body>
 </html>
