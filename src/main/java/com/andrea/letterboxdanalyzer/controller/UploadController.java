@@ -4,6 +4,7 @@ import com.andrea.letterboxdanalyzer.model.LetterboxdDataset;
 import com.andrea.letterboxdanalyzer.model.DiaryHeatmapCell;
 import com.andrea.letterboxdanalyzer.model.DiaryHeatmapWeek;
 import com.andrea.letterboxdanalyzer.model.DiaryHeatmapYearView;
+import com.andrea.letterboxdanalyzer.model.DiaryYearContextView;
 import com.andrea.letterboxdanalyzer.model.DiaryYearSummary;
 import com.andrea.letterboxdanalyzer.model.Insight;
 import com.andrea.letterboxdanalyzer.model.Season;
@@ -124,6 +125,11 @@ public class UploadController {
                 ? buildDiaryHeatmapWeeks(statsService.countWatchedByDateForYear(dataset, selectedDiaryYear), selectedDiaryYear)
                 : List.of());
         model.addAttribute("diaryHeatmapData", buildDiaryHeatmapData(dataset, availableDiaryYears));
+        Map<Integer, DiaryYearContextView> diaryYearContextData = buildDiaryYearContextData(dataset, availableDiaryYears);
+        model.addAttribute("diaryYearContextData", diaryYearContextData);
+        model.addAttribute("selectedDiaryYearContext", selectedDiaryYear != null
+                ? diaryYearContextData.get(selectedDiaryYear)
+                : null);
         model.addAttribute("watchedByYear", watchedByYear);
         model.addAttribute("ratingsDistribution", ratingsDistribution);
         model.addAttribute("watchedBySeason", watchedBySeason);
@@ -203,6 +209,37 @@ public class UploadController {
         }
 
         return heatmapDataByYear;
+    }
+
+    private Map<Integer, DiaryYearContextView> buildDiaryYearContextData(
+            LetterboxdDataset dataset,
+            List<Integer> availableDiaryYears
+    ) {
+        Map<Integer, DiaryYearContextView> yearContextData = new LinkedHashMap<>();
+
+        for (Integer year : availableDiaryYears) {
+            yearContextData.put(year, new DiaryYearContextView(
+                    year,
+                    statsService.averageRatingForYear(dataset, year)
+                            .map(this::formatAverageRating)
+                            .orElse("Not enough rated entries yet"),
+                    formatPercentage(statsService.percentageOfRatingsAtLeastForYear(dataset, year, 4.0)),
+                    statsService.findMostWatchedMonthForYear(dataset, year)
+                            .map(this::formatYearMonthSummary)
+                            .orElse("No viewing data"),
+                    statsService.findFavoriteDayOfWeekForYear(dataset, year)
+                            .map(this::formatFavoriteDay)
+                            .orElse("No viewing data"),
+                    statsService.countRewatchesForYear(dataset, year),
+                    statsService.countTaggedDiaryEntriesForYear(dataset, year),
+                    statsService.findMostUsedTagForYear(dataset, year)
+                            .map(Map.Entry::getKey)
+                            .orElse("None yet"),
+                    formatActiveDayRatio(statsService.activeDayRatioForYear(dataset, year))
+            ));
+        }
+
+        return yearContextData;
     }
 
     private List<DiaryHeatmapWeek> buildDiaryHeatmapWeeks(Map<LocalDate, Long> watchedByDate, int year) {
@@ -292,6 +329,14 @@ public class UploadController {
 
     private String formatPercentage(double percentage) {
         return String.format(Locale.US, "%.0f%%", percentage);
+    }
+
+    private String formatAverageRating(double averageRating) {
+        return String.format(Locale.US, "%.1f stars", averageRating);
+    }
+
+    private String formatActiveDayRatio(double activeDayRatio) {
+        return String.format(Locale.US, "%.0f%% of days active", activeDayRatio * 100.0);
     }
 
     private String formatYearMonthSummary(Map.Entry<YearMonth, Long> entry) {
