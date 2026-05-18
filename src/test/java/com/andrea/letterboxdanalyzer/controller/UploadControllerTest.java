@@ -25,8 +25,10 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -167,6 +169,8 @@ class UploadControllerTest {
                         "diaryHeatmapWeeks",
                         "diaryYearContextData",
                         "selectedDiaryYearContext",
+                        "diaryYearInsightsData",
+                        "selectedDiaryYearInsights",
                         "curatedInsights",
                         "watchedByYearLabels",
                         "ratingsDistributionLabels",
@@ -177,6 +181,11 @@ class UploadControllerTest {
                 .andExpect(model().attribute("diaryYearContextData", allOf(
                         hasEntry(is(2024), hasProperty("year", is(2024))),
                         hasEntry(is(2025), hasProperty("year", is(2025)))
+                )))
+                .andExpect(model().attribute("selectedDiaryYearInsights", hasSize(greaterThan(0))))
+                .andExpect(model().attribute("diaryYearInsightsData", allOf(
+                        hasEntry(is(2024), hasSize(greaterThan(0))),
+                        hasEntry(is(2025), hasSize(greaterThan(0)))
                 )));
     }
 
@@ -203,8 +212,14 @@ class UploadControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("summary"))
                 .andExpect(model().attribute("selectedDiaryYear", 2024))
-                .andExpect(model().attributeExists("diaryYearSummary", "diaryHeatmapWeeks", "selectedDiaryYearContext"))
-                .andExpect(model().attribute("selectedDiaryYearContext", hasProperty("year", is(2024))));
+                .andExpect(model().attributeExists(
+                        "diaryYearSummary",
+                        "diaryHeatmapWeeks",
+                        "selectedDiaryYearContext",
+                        "selectedDiaryYearInsights"
+                ))
+                .andExpect(model().attribute("selectedDiaryYearContext", hasProperty("year", is(2024))))
+                .andExpect(model().attribute("selectedDiaryYearInsights", hasSize(greaterThan(0))));
     }
 
     @Test

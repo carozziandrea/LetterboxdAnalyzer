@@ -130,6 +130,11 @@ public class UploadController {
         model.addAttribute("selectedDiaryYearContext", selectedDiaryYear != null
                 ? diaryYearContextData.get(selectedDiaryYear)
                 : null);
+        Map<Integer, List<Insight>> diaryYearInsightsData = buildDiaryYearInsightsData(dataset, availableDiaryYears);
+        model.addAttribute("diaryYearInsightsData", diaryYearInsightsData);
+        model.addAttribute("selectedDiaryYearInsights", selectedDiaryYear != null
+                ? diaryYearInsightsData.getOrDefault(selectedDiaryYear, List.of())
+                : List.of());
         model.addAttribute("watchedByYear", watchedByYear);
         model.addAttribute("ratingsDistribution", ratingsDistribution);
         model.addAttribute("watchedBySeason", watchedBySeason);
@@ -240,6 +245,19 @@ public class UploadController {
         }
 
         return yearContextData;
+    }
+
+    private Map<Integer, List<Insight>> buildDiaryYearInsightsData(
+            LetterboxdDataset dataset,
+            List<Integer> availableDiaryYears
+    ) {
+        Map<Integer, List<Insight>> yearInsightsData = new LinkedHashMap<>();
+
+        for (Integer year : availableDiaryYears) {
+            yearInsightsData.put(year, insightService.generateYearInsights(dataset, year));
+        }
+
+        return yearInsightsData;
     }
 
     private List<DiaryHeatmapWeek> buildDiaryHeatmapWeeks(Map<LocalDate, Long> watchedByDate, int year) {

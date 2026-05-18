@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Import Summary</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" th:href="@{/css/app.css(v='20260517-heatmap-v3')}">
+    <link rel="stylesheet" th:href="@{/css/app.css(v='20260518-year-notes-v1')}">
 </head>
 <body>
 <main class="page-shell">
@@ -103,7 +103,8 @@
                         <span class="heatmap-day"
                               th:each="day : ${week.days}"
                               th:classappend="' heatmap-level-' + ${day.intensityLevel} + (${day.inSelectedYear} ? '' : ' heatmap-day-outside')"
-                              th:title="${#temporals.format(day.date, 'MMMM dd, yyyy')} + ' · ' + ${day.watchedCount} + (${day.watchedCount == 1} ? ' film' : ' films')">
+                              th:title="${day.tooltipLabel}"
+                              th:attr="aria-label=${day.tooltipLabel}">
                         </span>
                     </div>
                 </div>
@@ -118,6 +119,94 @@
             <span class="heatmap-legend-swatch heatmap-level-3"></span>
             <span class="heatmap-legend-swatch heatmap-level-4"></span>
             <span class="heatmap-legend-copy">More</span>
+        </div>
+
+        <div class="heatmap-year-story">
+            <div class="heatmap-year-context">
+                <div class="section-head section-head-compact">
+                    <p class="section-kicker">Year context</p>
+                    <h3>How this year felt</h3>
+                </div>
+
+                <dl class="heatmap-context-grid">
+                    <div class="heatmap-context-item">
+                        <dt>Average rating</dt>
+                        <dd id="yearContextAverageRating"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.averageRatingLabel : 'Not enough rated entries yet'}">
+                            4.1 stars
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Ratings at 4.0+</dt>
+                        <dd id="yearContextHighRatingPercentage"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.highRatingPercentageLabel : '0%'}">
+                            67%
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Busiest month</dt>
+                        <dd id="yearContextBusiestMonth"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.busiestMonthLabel : 'No viewing data'}">
+                            November 2024 (18 films)
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Favorite day</dt>
+                        <dd id="yearContextFavoriteDay"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.favoriteDayLabel : 'No viewing data'}">
+                            Sunday (14 entries)
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Rewatches</dt>
+                        <dd id="yearContextRewatchCount"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.rewatchCount : 0}">
+                            0
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Tagged entries</dt>
+                        <dd id="yearContextTaggedEntries"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.taggedEntriesCount : 0}">
+                            0
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Most used tag</dt>
+                        <dd id="yearContextMostUsedTag"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.mostUsedTag : 'None yet'}">
+                            winter watch
+                        </dd>
+                    </div>
+                    <div class="heatmap-context-item">
+                        <dt>Active-day ratio</dt>
+                        <dd id="yearContextActiveDayRatio"
+                            th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.activeDayRatioLabel : '0% of days active'}">
+                            32% of days active
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="heatmap-year-notes">
+                <div class="section-head section-head-compact">
+                    <p class="section-kicker">Year notes</p>
+                    <h3>What stands out</h3>
+                </div>
+
+                <div class="year-notes-list" id="yearNotesList">
+                    <article class="year-note" th:each="insight : ${selectedDiaryYearInsights}">
+                        <p class="year-note-title" th:text="${insight.title}">Year cadence</p>
+                        <p class="year-note-copy" th:text="${insight.description}">
+                            You were most active in November and kept returning to Sundays.
+                        </p>
+                    </article>
+                    <p class="empty-note year-note-empty"
+                       th:if="${selectedDiaryYearInsights == null or #lists.isEmpty(selectedDiaryYearInsights)}">
+                        Not enough signal yet to tell a story for this year.
+                    </p>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -349,12 +438,23 @@
         const watchedBySeasonLabels = /*[[${watchedBySeasonLabels}]]*/ [];
         const watchedBySeasonValues = /*[[${watchedBySeasonValues}]]*/ [];
         const diaryHeatmapData = /*[[${diaryHeatmapData}]]*/ {};
+        const diaryYearContextData = /*[[${diaryYearContextData}]]*/ {};
+        const diaryYearInsightsData = /*[[${diaryYearInsightsData}]]*/ {};
         const heatmapGrid = document.getElementById("heatmapGrid");
         const heatmapYearSelect = document.getElementById("year");
         const heatmapWatchedCount = document.getElementById("heatmapWatchedCount");
         const heatmapActiveDays = document.getElementById("heatmapActiveDays");
         const heatmapBusiestDay = document.getElementById("heatmapBusiestDay");
         const heatmapLongestStreak = document.getElementById("heatmapLongestStreak");
+        const yearContextAverageRating = document.getElementById("yearContextAverageRating");
+        const yearContextHighRatingPercentage = document.getElementById("yearContextHighRatingPercentage");
+        const yearContextBusiestMonth = document.getElementById("yearContextBusiestMonth");
+        const yearContextFavoriteDay = document.getElementById("yearContextFavoriteDay");
+        const yearContextRewatchCount = document.getElementById("yearContextRewatchCount");
+        const yearContextTaggedEntries = document.getElementById("yearContextTaggedEntries");
+        const yearContextMostUsedTag = document.getElementById("yearContextMostUsedTag");
+        const yearContextActiveDayRatio = document.getElementById("yearContextActiveDayRatio");
+        const yearNotesList = document.getElementById("yearNotesList");
 
         function createHeatmapDay(day) {
             const dayElement = document.createElement("span");
@@ -384,6 +484,58 @@
             return weekElement;
         }
 
+        function createYearNote(insight) {
+            const note = document.createElement("article");
+            note.className = "year-note";
+
+            const title = document.createElement("p");
+            title.className = "year-note-title";
+            title.textContent = insight.title;
+            note.appendChild(title);
+
+            const copy = document.createElement("p");
+            copy.className = "year-note-copy";
+            copy.textContent = insight.description;
+            note.appendChild(copy);
+
+            return note;
+        }
+
+        function renderYearContext(year) {
+            const context = diaryYearContextData?.[year];
+            if (!context) {
+                return;
+            }
+
+            yearContextAverageRating.textContent = context.averageRatingLabel;
+            yearContextHighRatingPercentage.textContent = context.highRatingPercentageLabel;
+            yearContextBusiestMonth.textContent = context.busiestMonthLabel;
+            yearContextFavoriteDay.textContent = context.favoriteDayLabel;
+            yearContextRewatchCount.textContent = context.rewatchCount;
+            yearContextTaggedEntries.textContent = context.taggedEntriesCount;
+            yearContextMostUsedTag.textContent = context.mostUsedTag;
+            yearContextActiveDayRatio.textContent = context.activeDayRatioLabel;
+        }
+
+        function renderYearNotes(year) {
+            if (!yearNotesList) {
+                return;
+            }
+
+            const insights = diaryYearInsightsData?.[year] ?? [];
+            yearNotesList.innerHTML = "";
+
+            if (insights.length === 0) {
+                const emptyNote = document.createElement("p");
+                emptyNote.className = "empty-note year-note-empty";
+                emptyNote.textContent = "Not enough signal yet to tell a story for this year.";
+                yearNotesList.appendChild(emptyNote);
+                return;
+            }
+
+            insights.forEach((insight) => yearNotesList.appendChild(createYearNote(insight)));
+        }
+
         function renderHeatmapYear(year) {
             const yearData = diaryHeatmapData?.[year];
             if (!yearData || !heatmapGrid) {
@@ -397,6 +549,8 @@
 
             heatmapGrid.innerHTML = "";
             yearData.weeks.forEach((week) => heatmapGrid.appendChild(createHeatmapWeek(week)));
+            renderYearContext(year);
+            renderYearNotes(year);
 
             const nextUrl = new URL(window.location.href);
             nextUrl.searchParams.set("year", String(year));
