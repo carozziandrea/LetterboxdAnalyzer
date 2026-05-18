@@ -1010,25 +1010,67 @@ canvas {
         padding-left: 0;
     }
 
+    .heatmap-shell {
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+
+    .heatmap-weekday-labels {
+        display: grid;
+        grid-template-rows: 20px repeat(7, 13px);
+        gap: 4px;
+        padding-top: 2px;
+        font-size: 0.68rem;
+        color: #374151 !important;
+    }
+
     .heatmap-grid {
         overflow: visible;
         justify-content: start;
+        grid-auto-columns: 13px;
+        gap: 4px;
+        padding-bottom: 0;
+    }
+
+    .heatmap-week {
+        width: 13px;
+        grid-template-rows: 20px auto;
+        gap: 4px;
+    }
+
+    .heatmap-month-label {
+        min-height: 20px;
+        font-size: 0.68rem;
+        color: #374151 !important;
+        letter-spacing: 0.03em;
+    }
+
+    .heatmap-days {
+        grid-template-rows: repeat(7, 13px);
+        gap: 4px;
     }
 
     .heatmap-day {
+        width: 13px;
+        height: 13px;
         border-color: rgba(17, 24, 39, 0.08);
+        border-width: 1px;
+        border-style: solid;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 
     .heatmap-level-0 {
-        background: #e5e7eb;
+        background: #d1d5db;
     }
 
     .heatmap-level-1 {
-        background: #bae6fd;
+        background: #93c5fd;
     }
 
     .heatmap-level-2 {
-        background: #7dd3fc;
+        background: #38bdf8;
     }
 
     .heatmap-level-3 {
@@ -1036,11 +1078,23 @@ canvas {
     }
 
     .heatmap-level-4 {
-        background: #22c55e;
+        background: #16a34a;
     }
 
     .heatmap-day-outside {
-        opacity: 0.18;
+        opacity: 0.1;
+    }
+
+    .heatmap-legend {
+        justify-content: start;
+        margin-top: 16px;
+        color: #374151 !important;
+    }
+
+    .heatmap-legend-swatch {
+        width: 13px;
+        height: 13px;
+        border-color: rgba(17, 24, 39, 0.1);
     }
 
     .review-closing {
