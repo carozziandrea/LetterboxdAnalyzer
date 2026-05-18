@@ -204,6 +204,123 @@ public class InsightService {
         return Optional.of(new Insight("Rewatch Habit", description));
     }
 
+    public List<Insight> generateYearInsights(LetterboxdDataset dataset, int year) {
+        List<Insight> insights = new ArrayList<>();
+        generateYearCadenceInsight(dataset, year).ifPresent(insights::add);
+        generateYearRatingTextureInsight(dataset, year).ifPresent(insights::add);
+        generateYearRewatchOrTagInsight(dataset, year).ifPresent(insights::add);
+        generateYearIntensityInsight(dataset, year).ifPresent(insights::add);
+        return insights;
+    }
+
+    public Optional<Insight> generateYearCadenceInsight(LetterboxdDataset dataset, int year) {
+        List<WatchedEntry> watchedEntries = watchedEntriesForYear(dataset, year);
+        if (watchedEntries.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Optional<Map.Entry<YearMonth, Long>> busiestMonth = findMostWatchedMonth(watchedEntries);
+        Optional<Map.Entry<DayOfWeek, Long>> favoriteDay = findFavoriteDayOfWeek(watchedEntries);
+        int longestStreak = findLongestWatchedStreak(watchedEntries);
+
+        if (busiestMonth.isEmpty() || favoriteDay.isEmpty()) {
+            return Optional.empty();
+        }
+
+        String monthLabel = busiestMonth.get().getKey().format(DateTimeFormatter.ofPattern("MMMM uuuu", Locale.ENGLISH));
+        String dayLabel = toDisplayName(favoriteDay.get().getKey());
+
+        return Optional.of(new Insight(
+                "Year Cadence",
+                "In %d, %s carried the most weight with %d films, and %s kept showing up as your movie day. Longest streak: %d days."
+                        .formatted(year, monthLabel, busiestMonth.get().getValue(), dayLabel, longestStreak)
+        ));
+    }
+
+    public Optional<Insight> generateYearRatingTextureInsight(LetterboxdDataset dataset, int year) {
+        List<Double> ratingsForYear = ratingsForYear(dataset, year);
+        if (ratingsForYear.isEmpty()) {
+            return Optional.empty();
+        }
+
+        double averageRating = ratingsForYear.stream()
+                .mapToDouble(Double::doubleValue)
+                .average()
+                .orElseThrow();
+        long highRatings = ratingsForYear.stream()
+                .filter(rating -> rating >= 4.0)
+                .count();
+        double highRatingShare = (highRatings * 100.0) / ratingsForYear.size();
+
+        return Optional.of(new Insight(
+                "Year Rating Texture",
+                "In %d, you averaged %s stars, with %.0f%% of ratings landing at 4.0 or above."
+                        .formatted(year, String.format(Locale.US, "%.1f", averageRating), highRatingShare)
+        ));
+    }
+
+    public Optional<Insight> generateYearRewatchOrTagInsight(LetterboxdDataset dataset, int year) {
+        List<WatchedEntry> watchedEntries = watchedEntriesForYear(dataset, year);
+        long rewatchCount = watchedEntries.stream()
+                .filter(WatchedEntry::isRewatch)
+                .count();
+
+        if (rewatchCount > 0) {
+            Optional<Map.Entry<String, Long>> mostUsedTag = findMostUsedTag(watchedEntries);
+            String description = mostUsedTag.isPresent()
+                    ? "In %d, you revisited %d favorites, and \"%s\" was the tag you leaned on most."
+                    .formatted(year, rewatchCount, mostUsedTag.get().getKey())
+                    : "In %d, you logged %d rewatches, so that year clearly had a few films worth revisiting."
+                    .formatted(year, rewatchCount);
+            return Optional.of(new Insight("Year Rewatches", description));
+        }
+
+        Optional<Map.Entry<String, Long>> mostUsedTag = findMostUsedTag(watchedEntries);
+        if (mostUsedTag.isEmpty() || mostUsedTag.get().getValue() < 2) {
+            return Optional.empty();
+        }
+
+        long taggedEntries = watchedEntries.stream()
+                .filter(entry -> !entry.getTags().isEmpty())
+                .count();
+
+        return Optional.of(new Insight(
+                "Year Tags",
+                "In %d, tags appeared on %d diary %s, with \"%s\" surfacing most often."
+                        .formatted(
+                                year,
+                                taggedEntries,
+                                taggedEntries == 1 ? "entry" : "entries",
+                                mostUsedTag.get().getKey()
+                        )
+        ));
+    }
+
+    public Optional<Insight> generateYearIntensityInsight(LetterboxdDataset dataset, int year) {
+        Map<LocalDate, Long> watchedByDate = watchedByDateForYear(dataset, year);
+        if (watchedByDate.isEmpty()) {
+            return Optional.empty();
+        }
+
+        long activeDays = watchedByDate.size();
+        double activeDayShare = (activeDays * 100.0) / watchedByDate.keySet().iterator().next().lengthOfYear();
+        Map.Entry<LocalDate, Long> busiestDay = watchedByDate.entrySet().stream()
+                .max(Map.Entry.<LocalDate, Long>comparingByValue()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .orElseThrow();
+
+        return Optional.of(new Insight(
+                "Year Intensity",
+                "You were active on %.0f%% of days in %d, and %s stood out as the busiest date with %d films."
+                        .formatted(
+                                activeDayShare,
+                                year,
+                                busiestDay.getKey().format(DateTimeFormatter.ofPattern("MMMM dd", Locale.ENGLISH)),
+                                busiestDay.getValue()
+                        )
+        ));
+    }
+
     private String movieKey(String title, Integer releaseYear) {
         return title + "::" + releaseYear;
     }
@@ -227,8 +344,12 @@ public class InsightService {
     }
 
     private Optional<Map.Entry<YearMonth, Long>> findMostWatchedMonth(LetterboxdDataset dataset) {
+        return findMostWatchedMonth(dataset.getWatchedEntries());
+    }
+
+    private Optional<Map.Entry<YearMonth, Long>> findMostWatchedMonth(List<WatchedEntry> watchedEntries) {
         Map<YearMonth, Long> watchedByMonth = new TreeMap<>();
-        for (WatchedEntry entry : dataset.getWatchedEntries()) {
+        for (WatchedEntry entry : watchedEntries) {
             YearMonth yearMonth = YearMonth.from(entry.getWatchedDate());
             watchedByMonth.put(yearMonth, watchedByMonth.getOrDefault(yearMonth, 0L) + 1);
         }
@@ -238,8 +359,12 @@ public class InsightService {
     }
 
     private Optional<Map.Entry<DayOfWeek, Long>> findFavoriteDayOfWeek(LetterboxdDataset dataset) {
+        return findFavoriteDayOfWeek(dataset.getWatchedEntries());
+    }
+
+    private Optional<Map.Entry<DayOfWeek, Long>> findFavoriteDayOfWeek(List<WatchedEntry> watchedEntries) {
         Map<DayOfWeek, Long> watchedByDay = new EnumMap<>(DayOfWeek.class);
-        for (WatchedEntry entry : dataset.getWatchedEntries()) {
+        for (WatchedEntry entry : watchedEntries) {
             DayOfWeek dayOfWeek = entry.getWatchedDate().getDayOfWeek();
             watchedByDay.put(dayOfWeek, watchedByDay.getOrDefault(dayOfWeek, 0L) + 1);
         }
@@ -249,7 +374,11 @@ public class InsightService {
     }
 
     private int findLongestWatchedStreak(LetterboxdDataset dataset) {
-        List<LocalDate> watchedDates = dataset.getWatchedEntries().stream()
+        return findLongestWatchedStreak(dataset.getWatchedEntries());
+    }
+
+    private int findLongestWatchedStreak(List<WatchedEntry> watchedEntries) {
+        List<LocalDate> watchedDates = watchedEntries.stream()
                 .map(WatchedEntry::getWatchedDate)
                 .sorted()
                 .distinct()
@@ -274,8 +403,12 @@ public class InsightService {
     }
 
     private Optional<Map.Entry<String, Long>> findMostUsedTag(LetterboxdDataset dataset) {
+        return findMostUsedTag(dataset.getWatchedEntries());
+    }
+
+    private Optional<Map.Entry<String, Long>> findMostUsedTag(List<WatchedEntry> watchedEntries) {
         Map<String, Long> tagFrequency = new HashMap<>();
-        for (WatchedEntry entry : dataset.getWatchedEntries()) {
+        for (WatchedEntry entry : watchedEntries) {
             for (String tag : new HashSet<>(entry.getTags())) {
                 tagFrequency.put(tag, tagFrequency.getOrDefault(tag, 0L) + 1);
             }
@@ -283,5 +416,37 @@ public class InsightService {
 
         return tagFrequency.entrySet().stream()
                 .max(Map.Entry.comparingByValue());
+    }
+
+    private List<WatchedEntry> watchedEntriesForYear(LetterboxdDataset dataset, int year) {
+        return dataset.getWatchedEntries().stream()
+                .filter(entry -> entry.getWatchedDate().getYear() == year)
+                .toList();
+    }
+
+    private List<Double> ratingsForYear(LetterboxdDataset dataset, int year) {
+        Map<String, Double> ratingsByMovieKey = new HashMap<>();
+        for (RatingEntry ratingEntry : dataset.getRatingEntries()) {
+            ratingsByMovieKey.put(movieKey(ratingEntry.getTitle(), ratingEntry.getReleaseYear()), ratingEntry.getRating());
+        }
+
+        List<Double> ratingsForYear = new ArrayList<>();
+        for (WatchedEntry watchedEntry : watchedEntriesForYear(dataset, year)) {
+            Double rating = ratingsByMovieKey.get(movieKey(watchedEntry.getTitle(), watchedEntry.getReleaseYear()));
+            if (rating != null) {
+                ratingsForYear.add(rating);
+            }
+        }
+
+        return ratingsForYear;
+    }
+
+    private Map<LocalDate, Long> watchedByDateForYear(LetterboxdDataset dataset, int year) {
+        Map<LocalDate, Long> watchedByDate = new TreeMap<>();
+        for (WatchedEntry watchedEntry : watchedEntriesForYear(dataset, year)) {
+            LocalDate watchedDate = watchedEntry.getWatchedDate();
+            watchedByDate.put(watchedDate, watchedByDate.getOrDefault(watchedDate, 0L) + 1);
+        }
+        return watchedByDate;
     }
 }

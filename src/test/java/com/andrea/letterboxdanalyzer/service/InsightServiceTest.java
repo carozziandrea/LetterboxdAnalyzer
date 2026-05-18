@@ -231,4 +231,134 @@ class InsightServiceTest {
         assertThat(insight.get().getDescription())
                 .isEqualTo("You logged 2 rewatches, and the tag you return to most is \"comfort\".");
     }
+
+    @Test
+    void shouldGenerateYearCadenceInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2024, 2, 19)),
+                        new WatchedEntry("Five", 2004, LocalDate.of(2025, 1, 5))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateYearCadenceInsight(dataset, 2024);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Year Cadence");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("In 2024, February 2024 carried the most weight with 4 films, and Monday kept showing up as your movie day. Longest streak: 3 days.");
+    }
+
+    @Test
+    void shouldGenerateYearRatingTextureInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 3, 1)),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2024, 3, 5))
+                ),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.5),
+                        new RatingEntry("Drive", 2011, 4.0),
+                        new RatingEntry("Perfect Blue", 1997, 3.5)
+                ),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateYearRatingTextureInsight(dataset, 2024);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Year Rating Texture");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("In 2024, you averaged 4.0 stars, with 67% of ratings landing at 4.0 or above.");
+    }
+
+    @Test
+    void shouldGenerateYearRewatchInsightWhenRewatchesExist() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10), true, List.of("comfort")),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11), false, List.of("comfort", "favorite")),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12), true, List.of()),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 2, 12), true, List.of("later"))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateYearRewatchOrTagInsight(dataset, 2024);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Year Rewatches");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("In 2024, you revisited 2 favorites, and \"comfort\" was the tag you leaned on most.");
+    }
+
+    @Test
+    void shouldGenerateYearTagInsightWhenTagsAreTheStrongestSignal() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10), false, List.of("festival")),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11), false, List.of("festival", "favorite")),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12), false, List.of("festival")),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 2, 12), false, List.of("later"))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateYearRewatchOrTagInsight(dataset, 2024);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Year Tags");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("In 2024, tags appeared on 3 diary entries, with \"festival\" surfacing most often.");
+    }
+
+    @Test
+    void shouldGenerateYearIntensityInsight() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 11, 3)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 11, 3)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Insight> insight = insightService.generateYearIntensityInsight(dataset, 2024);
+
+        assertThat(insight).isPresent();
+        assertThat(insight.get().getTitle()).isEqualTo("Year Intensity");
+        assertThat(insight.get().getDescription())
+                .isEqualTo("You were active on 1% of days in 2024, and November 03 stood out as the busiest date with 2 films.");
+    }
+
+    @Test
+    void shouldGenerateYearInsightsInStableOrderAndSkipWeakOnes() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10), true, List.of("comfort")),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 2, 11), false, List.of("comfort")),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2024, 2, 12), false, List.of())
+                ),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.5),
+                        new RatingEntry("Drive", 2011, 4.0),
+                        new RatingEntry("Perfect Blue", 1997, 3.5)
+                ),
+                List.of()
+        );
+
+        List<Insight> insights = insightService.generateYearInsights(dataset, 2024);
+
+        assertThat(insights).extracting(Insight::getTitle)
+                .containsExactly("Year Cadence", "Year Rating Texture", "Year Rewatches", "Year Intensity");
+    }
 }
