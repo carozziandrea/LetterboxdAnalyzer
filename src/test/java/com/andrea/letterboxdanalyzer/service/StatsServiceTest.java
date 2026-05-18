@@ -347,6 +347,42 @@ class StatsServiceTest {
     }
 
     @Test
+    void shouldAverageRatingsForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 3, 1)),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2025, 1, 5))
+                ),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.0),
+                        new RatingEntry("Drive", 2011, 5.0),
+                        new RatingEntry("Perfect Blue", 1997, 4.5)
+                ),
+                List.of()
+        );
+
+        Optional<Double> averageRating = statsService.averageRatingForYear(dataset, 2024);
+
+        assertThat(averageRating).contains(4.5);
+    }
+
+    @Test
+    void shouldReturnEmptyAverageRatingForSelectedYearWithoutMatches() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Double> averageRating = statsService.averageRatingForYear(dataset, 2024);
+
+        assertThat(averageRating).isEmpty();
+    }
+
+    @Test
     void shouldCalculatePercentageOfRatingsAtLeastThreshold() {
         LetterboxdDataset dataset = new LetterboxdDataset(
                 List.of(),
@@ -362,6 +398,29 @@ class StatsServiceTest {
         double percentage = statsService.percentageOfRatingsAtLeast(dataset, 4.0);
 
         assertThat(percentage).isEqualTo(75.0);
+    }
+
+    @Test
+    void shouldCalculatePercentageOfRatingsAtLeastThresholdForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("La Haine", 1995, LocalDate.of(2024, 2, 10)),
+                        new WatchedEntry("Drive", 2011, LocalDate.of(2024, 3, 1)),
+                        new WatchedEntry("Perfect Blue", 1997, LocalDate.of(2024, 3, 5)),
+                        new WatchedEntry("Heat", 1995, LocalDate.of(2025, 1, 5))
+                ),
+                List.of(
+                        new RatingEntry("La Haine", 1995, 4.5),
+                        new RatingEntry("Drive", 2011, 4.0),
+                        new RatingEntry("Perfect Blue", 1997, 3.5),
+                        new RatingEntry("Heat", 1995, 5.0)
+                ),
+                List.of()
+        );
+
+        double percentage = statsService.percentageOfRatingsAtLeastForYear(dataset, 2024, 4.0);
+
+        assertThat(percentage).isEqualTo(66.66666666666667);
     }
 
     @Test
@@ -384,6 +443,26 @@ class StatsServiceTest {
     }
 
     @Test
+    void shouldFindMostWatchedMonthForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 1)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 3, 3)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 3, 4))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Map.Entry<YearMonth, Long>> mostWatchedMonth = statsService.findMostWatchedMonthForYear(dataset, 2024);
+
+        assertThat(mostWatchedMonth).isPresent();
+        assertThat(mostWatchedMonth.get().getKey()).isEqualTo(YearMonth.of(2024, 2));
+        assertThat(mostWatchedMonth.get().getValue()).isEqualTo(2);
+    }
+
+    @Test
     void shouldFindFavoriteDayOfWeek() {
         LetterboxdDataset dataset = new LetterboxdDataset(
                 List.of(
@@ -396,6 +475,26 @@ class StatsServiceTest {
         );
 
         Optional<Map.Entry<DayOfWeek, Long>> favoriteDayOfWeek = statsService.findFavoriteDayOfWeek(dataset);
+
+        assertThat(favoriteDayOfWeek).isPresent();
+        assertThat(favoriteDayOfWeek.get().getKey()).isEqualTo(DayOfWeek.MONDAY);
+        assertThat(favoriteDayOfWeek.get().getValue()).isEqualTo(2L);
+    }
+
+    @Test
+    void shouldFindFavoriteDayOfWeekForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 12)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 19)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 14)),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 2, 14))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        Optional<Map.Entry<DayOfWeek, Long>> favoriteDayOfWeek = statsService.findFavoriteDayOfWeekForYear(dataset, 2024);
 
         assertThat(favoriteDayOfWeek).isPresent();
         assertThat(favoriteDayOfWeek.get().getKey()).isEqualTo(DayOfWeek.MONDAY);
@@ -438,6 +537,43 @@ class StatsServiceTest {
         assertThat(statsService.findMostUsedTag(dataset)).isPresent();
         assertThat(statsService.findMostUsedTag(dataset).get().getKey()).isEqualTo("favorite");
         assertThat(statsService.findMostUsedTag(dataset).get().getValue()).isEqualTo(2L);
+    }
+
+    @Test
+    void shouldCalculateYearScopedDiaryDetails() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 2, 10), true, List.of("favorite", "rewatch")),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 2, 11), false, List.of("favorite")),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12), true, List.of()),
+                        new WatchedEntry("Four", 2003, LocalDate.of(2025, 2, 12), true, List.of("later"))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        assertThat(statsService.countRewatchesForYear(dataset, 2024)).isEqualTo(2);
+        assertThat(statsService.countTaggedDiaryEntriesForYear(dataset, 2024)).isEqualTo(2);
+        assertThat(statsService.findMostUsedTagForYear(dataset, 2024)).isPresent();
+        assertThat(statsService.findMostUsedTagForYear(dataset, 2024).get().getKey()).isEqualTo("favorite");
+        assertThat(statsService.findMostUsedTagForYear(dataset, 2024).get().getValue()).isEqualTo(2L);
+    }
+
+    @Test
+    void shouldCalculateActiveDayRatioForSelectedYear() {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new WatchedEntry("One", 2000, LocalDate.of(2024, 1, 10)),
+                        new WatchedEntry("Two", 2001, LocalDate.of(2024, 1, 10)),
+                        new WatchedEntry("Three", 2002, LocalDate.of(2024, 2, 12))
+                ),
+                List.of(),
+                List.of()
+        );
+
+        double activeDayRatio = statsService.activeDayRatioForYear(dataset, 2024);
+
+        assertThat(activeDayRatio).isEqualTo(2.0 / 366.0);
     }
 
 }

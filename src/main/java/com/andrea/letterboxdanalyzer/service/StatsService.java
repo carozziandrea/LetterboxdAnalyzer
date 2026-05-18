@@ -10,6 +10,7 @@ import com.andrea.letterboxdanalyzer.model.WatchlistEntry;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -150,12 +151,9 @@ public class StatsService {
     }
 
     public Map<Integer, Double> averageRatingByWatchedYear(LetterboxdDataset dataset) {
-        Map<String, Double> ratingsByMovieKey = new HashMap<>();
-        for (RatingEntry entry : dataset.getRatingEntries()) {
-            ratingsByMovieKey.put(movieKey(entry.getTitle(), entry.getReleaseYear()), entry.getRating());
-        }
-
         Map<Integer, List<Double>> ratingsByYear = new TreeMap<>();
+        Map<String, Double> ratingsByMovieKey = ratingsByMovieKey(dataset);
+
         for (WatchedEntry entry : dataset.getWatchedEntries()) {
             Double rating = ratingsByMovieKey.get(movieKey(entry.getTitle(), entry.getReleaseYear()));
             if (rating != null) {
@@ -173,6 +171,18 @@ public class StatsService {
         return averagesByYear;
     }
 
+    public Optional<Double> averageRatingForYear(LetterboxdDataset dataset, int year) {
+        List<Double> ratingsForYear = ratingsForWatchedYear(dataset, year);
+        if (ratingsForYear.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(ratingsForYear.stream()
+                .mapToDouble(Double::doubleValue)
+                .average()
+                .orElseThrow());
+    }
+
     public double percentageOfRatingsAtLeast(LetterboxdDataset dataset, double threshold) {
         if (dataset.getRatingEntries().isEmpty()) {
             return 0.0;
@@ -185,13 +195,44 @@ public class StatsService {
         return (matchingRatings * 100.0) / dataset.getRatingEntries().size();
     }
 
+    public double percentageOfRatingsAtLeastForYear(LetterboxdDataset dataset, int year, double threshold) {
+        List<Double> ratingsForYear = ratingsForWatchedYear(dataset, year);
+        if (ratingsForYear.isEmpty()) {
+            return 0.0;
+        }
+
+        long matchingRatings = ratingsForYear.stream()
+                .filter(rating -> rating >= threshold)
+                .count();
+
+        return (matchingRatings * 100.0) / ratingsForYear.size();
+    }
+
     public Optional<Map.Entry<YearMonth, Long>> findMostWatchedMonth(LetterboxdDataset dataset) {
         return countWatchedByMonth(dataset).entrySet().stream()
                 .max(Map.Entry.comparingByValue());
     }
 
+    public Optional<Map.Entry<YearMonth, Long>> findMostWatchedMonthForYear(LetterboxdDataset dataset, int year) {
+        return countWatchedByMonth(dataset).entrySet().stream()
+                .filter(entry -> entry.getKey().getYear() == year)
+                .max(Map.Entry.comparingByValue());
+    }
+
     public Optional<Map.Entry<DayOfWeek, Long>> findFavoriteDayOfWeek(LetterboxdDataset dataset) {
         return countWatchedByDayOfWeek(dataset).entrySet().stream()
+                .max(Map.Entry.comparingByValue());
+    }
+
+    public Optional<Map.Entry<DayOfWeek, Long>> findFavoriteDayOfWeekForYear(LetterboxdDataset dataset, int year) {
+        Map<DayOfWeek, Long> watchedByDayOfWeek = new EnumMap<>(DayOfWeek.class);
+
+        for (WatchedEntry entry : watchedEntriesForYear(dataset, year)) {
+            DayOfWeek dayOfWeek = entry.getWatchedDate().getDayOfWeek();
+            watchedByDayOfWeek.put(dayOfWeek, watchedByDayOfWeek.getOrDefault(dayOfWeek, 0L) + 1);
+        }
+
+        return watchedByDayOfWeek.entrySet().stream()
                 .max(Map.Entry.comparingByValue());
     }
 
@@ -243,23 +284,35 @@ public class StatsService {
                 .count();
     }
 
+    public long countRewatchesForYear(LetterboxdDataset dataset, int year) {
+        return watchedEntriesForYear(dataset, year).stream()
+                .filter(WatchedEntry::isRewatch)
+                .count();
+    }
+
     public long countTaggedDiaryEntries(LetterboxdDataset dataset) {
         return dataset.getWatchedEntries().stream()
                 .filter(entry -> !entry.getTags().isEmpty())
                 .count();
     }
 
+    public long countTaggedDiaryEntriesForYear(LetterboxdDataset dataset, int year) {
+        return watchedEntriesForYear(dataset, year).stream()
+                .filter(entry -> !entry.getTags().isEmpty())
+                .count();
+    }
+
     public Optional<Map.Entry<String, Long>> findMostUsedTag(LetterboxdDataset dataset) {
-        Map<String, Long> tagFrequency = new HashMap<>();
+        return findMostUsedTag(dataset.getWatchedEntries());
+    }
 
-        for (WatchedEntry entry : dataset.getWatchedEntries()) {
-            for (String tag : new HashSet<>(entry.getTags())) {
-                tagFrequency.put(tag, tagFrequency.getOrDefault(tag, 0L) + 1);
-            }
-        }
+    public Optional<Map.Entry<String, Long>> findMostUsedTagForYear(LetterboxdDataset dataset, int year) {
+        return findMostUsedTag(watchedEntriesForYear(dataset, year));
+    }
 
-        return tagFrequency.entrySet().stream()
-                .max(Map.Entry.comparingByValue());
+    public double activeDayRatioForYear(LetterboxdDataset dataset, int year) {
+        int activeDays = countWatchedByDateForYear(dataset, year).size();
+        return activeDays / (double) Year.of(year).length();
     }
 
     private Season toSeason(int month) {
@@ -274,6 +327,49 @@ public class StatsService {
 
     private String movieKey(String title, Integer releaseYear) {
         return title + "::" + releaseYear;
+    }
+
+    private List<WatchedEntry> watchedEntriesForYear(LetterboxdDataset dataset, int year) {
+        return dataset.getWatchedEntries().stream()
+                .filter(entry -> entry.getWatchedDate().getYear() == year)
+                .toList();
+    }
+
+    private List<Double> ratingsForWatchedYear(LetterboxdDataset dataset, int year) {
+        Map<String, Double> ratingsByMovieKey = ratingsByMovieKey(dataset);
+        List<Double> ratingsForYear = new ArrayList<>();
+
+        for (WatchedEntry entry : watchedEntriesForYear(dataset, year)) {
+            Double rating = ratingsByMovieKey.get(movieKey(entry.getTitle(), entry.getReleaseYear()));
+            if (rating != null) {
+                ratingsForYear.add(rating);
+            }
+        }
+
+        return ratingsForYear;
+    }
+
+    private Map<String, Double> ratingsByMovieKey(LetterboxdDataset dataset) {
+        Map<String, Double> ratingsByMovieKey = new HashMap<>();
+
+        for (RatingEntry entry : dataset.getRatingEntries()) {
+            ratingsByMovieKey.put(movieKey(entry.getTitle(), entry.getReleaseYear()), entry.getRating());
+        }
+
+        return ratingsByMovieKey;
+    }
+
+    private Optional<Map.Entry<String, Long>> findMostUsedTag(List<WatchedEntry> watchedEntries) {
+        Map<String, Long> tagFrequency = new HashMap<>();
+
+        for (WatchedEntry entry : watchedEntries) {
+            for (String tag : new HashSet<>(entry.getTags())) {
+                tagFrequency.put(tag, tagFrequency.getOrDefault(tag, 0L) + 1);
+            }
+        }
+
+        return tagFrequency.entrySet().stream()
+                .max(Map.Entry.comparingByValue());
     }
 
 }
