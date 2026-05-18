@@ -97,10 +97,37 @@ code {
     max-width: 40rem;
 }
 
+.review-subtitle {
+    margin-top: 18px;
+    max-width: 34rem;
+    color: var(--muted);
+    line-height: 1.75;
+    font-size: 1.05rem;
+}
+
 .masthead-side {
     display: grid;
     gap: 16px;
     justify-items: start;
+}
+
+.masthead-review {
+    align-items: start;
+}
+
+.review-side {
+    align-self: end;
+}
+
+.review-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.review-year-form {
+    display: grid;
+    gap: 10px;
 }
 
 .upload-editorial-layout {
@@ -260,6 +287,10 @@ code {
     margin-bottom: 26px;
 }
 
+.review-stats-ribbon {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .stat-block {
     padding: 18px 0 20px;
     border-top: 2px solid var(--line-strong);
@@ -292,8 +323,16 @@ code {
     line-height: 1.45;
 }
 
+.review-observation {
+    margin-bottom: 24px;
+}
+
 .heatmap-panel {
     margin-bottom: 28px;
+}
+
+.review-heatmap-panel {
+    padding: 28px;
 }
 
 .heatmap-header {
@@ -453,6 +492,21 @@ code {
     margin-top: 22px;
     padding-top: 22px;
     border-top: 1px solid var(--line);
+}
+
+.review-heatmap-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.review-heatmap-focus {
+    min-width: 0;
+}
+
+.review-year-notes {
+    padding-left: 6px;
 }
 
 .heatmap-year-context,
@@ -695,7 +749,8 @@ canvas {
     .masthead,
     .upload-editorial-layout,
     .report-grid,
-    .detail-collection {
+    .detail-collection,
+    .review-heatmap-layout {
         grid-template-columns: 1fr;
     }
 
@@ -703,7 +758,8 @@ canvas {
         max-width: none;
     }
 
-    .stats-ribbon {
+    .stats-ribbon,
+    .review-stats-ribbon {
         grid-template-columns: 1fr;
         gap: 12px;
     }

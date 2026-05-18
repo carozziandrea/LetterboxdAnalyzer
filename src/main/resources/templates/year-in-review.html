@@ -4,53 +4,165 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Year in Review</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v='20260518-year-review-route-v1')}">
+    <link rel="stylesheet" th:href="@{/css/app.css(v='20260518-year-review-layout-v1')}">
 </head>
 <body>
 <main class="page-shell">
-    <header class="masthead">
+    <header class="masthead masthead-review">
         <div>
             <p class="eyebrow">Year in Review</p>
             <h1 th:text="${selectedDiaryYear != null ? 'Your ' + selectedDiaryYear + ' in Film' : 'Your Year in Film'}">
                 Your 2024 in Film
             </h1>
-        </div>
-        <div class="masthead-side">
-            <p class="masthead-copy">
-                A focused yearly view built from your Letterboxd diary, ratings, and watchlist habits.
+            <p class="review-subtitle">
+                A focused reading of one diary year: how often you watched, how you rated, and what patterns defined the stretch.
             </p>
-            <a class="button-secondary" th:href="@{/summary(year=${selectedDiaryYear})}">Back to dashboard</a>
+        </div>
+
+        <div class="masthead-side review-side">
+            <form class="review-year-form" method="get" th:action="@{/year-in-review}">
+                <label class="field-label year-selector-label" for="reviewYear">Viewing year</label>
+                <select id="reviewYear" name="year" class="year-select" onchange="this.form.submit()">
+                    <option th:each="year : ${availableDiaryYears}"
+                            th:value="${year}"
+                            th:text="${year}"
+                            th:selected="${year == selectedDiaryYear}">
+                        2025
+                    </option>
+                </select>
+            </form>
+
+            <div class="review-links">
+                <a class="button-secondary" th:href="@{/summary(year=${selectedDiaryYear})}">Back to dashboard</a>
+            </div>
         </div>
     </header>
 
-    <section class="panel detail-card">
+    <section class="stats-ribbon review-stats-ribbon">
+        <article class="stat-block">
+            <p class="kpi-label">Films logged</p>
+            <p class="kpi-value" th:text="${diaryYearSummary.watchedCount}">0</p>
+        </article>
+        <article class="stat-block">
+            <p class="kpi-label">Active days</p>
+            <p class="kpi-value" th:text="${diaryYearSummary.activeDays}">0</p>
+        </article>
+        <article class="stat-block">
+            <p class="kpi-label">Average rating</p>
+            <p class="kpi-value" th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.averageRatingLabel : 'Not enough rated entries yet'}">
+                4.1 stars
+            </p>
+        </article>
+        <article class="stat-block">
+            <p class="kpi-label">Longest streak</p>
+            <p class="kpi-value" th:text="${diaryYearSummary.longestStreak}">0</p>
+        </article>
+    </section>
+
+    <section class="observation-strip review-observation" th:if="${seasonalityInsight != null}">
+        <p class="section-kicker">Backdrop</p>
+        <p class="observation-text" th:text="${seasonalityInsight.description}">
+            Your diary leans toward cooler months.
+        </p>
+    </section>
+
+    <section class="panel review-heatmap-panel">
         <div class="section-head">
-            <p class="section-kicker">Preview</p>
-            <h2>Year route foundation</h2>
+            <p class="section-kicker">Diary heatmap</p>
+            <h2>The shape of the year</h2>
         </div>
 
-        <dl class="detail-stats">
-            <div>
-                <dt>Selected year</dt>
-                <dd th:text="${selectedDiaryYear != null ? selectedDiaryYear : 'None'}">2024</dd>
+        <div class="heatmap-summary-row">
+            <article class="year-stat">
+                <p class="kpi-label">Busiest day</p>
+                <p class="year-stat-detail"
+                   th:text="${diaryYearSummary.busiestDay != null ? #temporals.format(diaryYearSummary.busiestDay, 'MMMM dd', #locale.forLanguageTag('en-US')) + ' (' + diaryYearSummary.busiestDayCount + ')' : 'No entries yet'}">
+                    January 14 (3)
+                </p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Busiest month</p>
+                <p class="year-stat-detail"
+                   th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.busiestMonthLabel : 'No viewing data'}">
+                    November 2024 (18 films)
+                </p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Favorite day</p>
+                <p class="year-stat-detail"
+                   th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.favoriteDayLabel : 'No viewing data'}">
+                    Sunday (14 entries)
+                </p>
+            </article>
+            <article class="year-stat">
+                <p class="kpi-label">Active-day ratio</p>
+                <p class="year-stat-detail"
+                   th:text="${selectedDiaryYearContext != null ? selectedDiaryYearContext.activeDayRatioLabel : '0% of days active'}">
+                    32% of days active
+                </p>
+            </article>
+        </div>
+
+        <div class="review-heatmap-layout">
+            <div class="review-heatmap-focus">
+                <div class="heatmap-shell">
+                    <div class="heatmap-weekday-labels" aria-hidden="true">
+                        <span></span>
+                        <span>Mon</span>
+                        <span>Tue</span>
+                        <span>Wed</span>
+                        <span>Thu</span>
+                        <span>Fri</span>
+                        <span>Sat</span>
+                        <span>Sun</span>
+                    </div>
+
+                    <div class="heatmap-grid">
+                        <div class="heatmap-week" th:each="week : ${diaryHeatmapWeeks}">
+                            <span class="heatmap-month-label" th:text="${week.monthLabel}">Jan</span>
+                            <div class="heatmap-days">
+                                <span class="heatmap-day"
+                                      th:each="day : ${week.days}"
+                                      th:classappend="' heatmap-level-' + ${day.intensityLevel} + (${day.inSelectedYear} ? '' : ' heatmap-day-outside')"
+                                      th:title="${day.tooltipLabel}"
+                                      th:attr="aria-label=${day.tooltipLabel}">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="heatmap-legend">
+                    <span class="heatmap-legend-copy">Less</span>
+                    <span class="heatmap-legend-swatch heatmap-level-0"></span>
+                    <span class="heatmap-legend-swatch heatmap-level-1"></span>
+                    <span class="heatmap-legend-swatch heatmap-level-2"></span>
+                    <span class="heatmap-legend-swatch heatmap-level-3"></span>
+                    <span class="heatmap-legend-swatch heatmap-level-4"></span>
+                    <span class="heatmap-legend-copy">More</span>
+                </div>
             </div>
-            <div>
-                <dt>Films logged</dt>
-                <dd th:text="${diaryYearSummary.watchedCount}">0</dd>
-            </div>
-            <div>
-                <dt>Active days</dt>
-                <dd th:text="${diaryYearSummary.activeDays}">0</dd>
-            </div>
-            <div>
-                <dt>Longest streak</dt>
-                <dd th:text="${diaryYearSummary.longestStreak}">0</dd>
-            </div>
-            <div>
-                <dt>Year notes</dt>
-                <dd th:text="${#lists.size(selectedDiaryYearInsights)}">0</dd>
-            </div>
-        </dl>
+
+            <aside class="review-year-notes">
+                <div class="section-head section-head-compact">
+                    <p class="section-kicker">Year notes</p>
+                    <h3>What stands out</h3>
+                </div>
+
+                <div class="year-notes-list">
+                    <article class="year-note" th:each="insight : ${selectedDiaryYearInsights}">
+                        <p class="year-note-title" th:text="${insight.title}">Year cadence</p>
+                        <p class="year-note-copy" th:text="${insight.description}">
+                            You were most active in November and kept returning to Sundays.
+                        </p>
+                    </article>
+                    <p class="empty-note year-note-empty"
+                       th:if="${selectedDiaryYearInsights == null or #lists.isEmpty(selectedDiaryYearInsights)}">
+                        Not enough signal yet to tell a story for this year.
+                    </p>
+                </div>
+            </aside>
+        </div>
     </section>
 </main>
 </body>
