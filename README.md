@@ -1,60 +1,79 @@
 # Letterboxd Analyzer
 
-Letterboxd Analyzer is a Spring Boot web app that turns a real Letterboxd export ZIP into a personal film report.
+Letterboxd Analyzer is a Spring Boot web application that turns a real Letterboxd export ZIP into a personal film report.
 
-Upload your export once, and the app builds a dashboard around your diary: yearly viewing patterns, rating behavior, watchlist backlog, rewatch habits, and a curated set of narrative insights. When TMDB is configured, it also enriches entries with runtime, genres, and directors, with a persistent H2 cache to avoid repeated lookups across sessions.
+The app parses the export locally, builds diary-focused statistics, surfaces narrative insights, and can optionally enrich entries with TMDB metadata such as runtime, genres, and directors. TMDB results are cached in a persistent H2 database so repeated uploads do not trigger the same lookups again and again.
 
-## Why this project stands out
+## Overview
 
-- It works on a **real-world export format**, not synthetic mock data.
-- It combines **CSV parsing, data modeling, analytics, web UI, external APIs, and persistent caching**.
-- It produces something immediately demoable: a **personal movie dashboard** with both charts and narrative observations.
-- It is intentionally built in **small, test-backed increments**, which makes the codebase easier to discuss in an interview.
+The project is built around a simple workflow:
+
+1. Upload a single Letterboxd ZIP export.
+2. Extract the CSV files the app needs.
+3. Build a dataset around diary, ratings, and watchlist activity.
+4. Render a dashboard with charts, yearly diary views, and curated observations.
+5. Optionally enrich part of the dataset with TMDB metadata.
+
+## Screenshots
+
+Placeholders for the final screenshots:
+
+- `[TODO] Upload page screenshot`
+- `[TODO] Summary dashboard screenshot`
+- `[TODO] Diary heatmap screenshot`
+- `[TODO] TMDB enrichment section screenshot`
+
+If you want, you can replace this section later with something like:
+
+```md
+![Upload page](./docs/screenshots/upload-page.png)
+![Summary dashboard](./docs/screenshots/summary-dashboard.png)
+![Diary heatmap](./docs/screenshots/diary-heatmap.png)
+```
 
 ## Current features
 
-### Import and parsing
+### Import flow
 
-- Upload a single **Letterboxd ZIP export**
+- Upload a single Letterboxd ZIP export
 - Extract and parse:
   - `diary.csv`
   - `ratings.csv`
   - `watchlist.csv`
-- Handle the real Letterboxd column format used in exported files
+- Support the real Letterboxd export column format
 
-### Dashboard and analytics
+### Diary and dashboard analytics
 
-- Yearly, monthly, weekday, and seasonal viewing breakdowns
+- Watched by year
 - Ratings distribution
-- Watchlist age and oldest entries
-- Viewing cadence:
+- Watched by season
+- Watchlist age and oldest watchlist entries
+- Yearly diary heatmap with year selector
+- Year-specific diary context:
+  - average rating
+  - high-rating share
   - busiest month
-  - favorite day of the week
-  - longest streak
-- Diary details:
+  - favorite viewing day
   - rewatches
-  - tagged entries
-  - most used tag
-- **Yearly diary heatmap** with year selector
+  - tags
+  - active-day ratio
 
-### Curated insights
+### Narrative insights
 
-- Watchlist shame
-- Watchlist backlog
-- Best rated year
-- Rating behavior
-- Viewing cadence
-- Rewatch habit
-- Seasonal viewing observation
+- Whole-dataset insights such as:
+  - watchlist shame
+  - watchlist backlog
+  - best rated year
+  - rewatch habit
+  - seasonality
+- Selected-year diary notes tied to the heatmap
 
-### TMDB enrichment
+### Optional TMDB enrichment
 
-- Optional enrichment with:
-  - runtime
-  - genres
-  - director
-- Persistent **H2 cache** for TMDB results
-- Cache survives application restarts and machine reboots
+- Runtime
+- Genres
+- Director
+- Persistent H2 cache for fetched metadata
 
 ## Stack
 
@@ -71,7 +90,7 @@ Upload your export once, and the app builds a dashboard around your diary: yearl
 
 ## Local setup
 
-### 1. Run the app
+### Run the application
 
 ```bash
 mvn spring-boot:run
@@ -81,9 +100,9 @@ Then open:
 
 - [http://localhost:8080](http://localhost:8080)
 
-### 2. Optional TMDB configuration
+### TMDB configuration
 
-Create a local-only file at:
+TMDB is optional. If you want runtime, genres, and directors, create:
 
 - [src/main/resources/application-local.properties](C:\Users\andrea\Documents\Codex\2026-05-13\files-mentioned-by-the-user-letterboxd\src\main\resources\application-local.properties)
 
@@ -93,9 +112,9 @@ Example:
 tmdb.api-read-token=YOUR_TMDB_READ_ACCESS_TOKEN
 ```
 
-This file is ignored by Git and imported automatically by Spring Boot.
+This file is ignored by Git and imported automatically if present.
 
-### 3. H2 cache
+### H2 cache
 
 TMDB metadata is cached in a file-based H2 database:
 
@@ -112,19 +131,6 @@ JDBC URL: jdbc:h2:file:./data/letterboxd-cache
 User Name: sa
 Password: (leave empty)
 ```
-
-## Portfolio highlights
-
-This project is designed to be portfolio-ready because it demonstrates:
-
-- backend development in Spring Boot
-- parsing and validation of user-supplied files
-- modeling of real data workflows
-- data aggregation and insight generation
-- UI rendering with Thymeleaf and Chart.js
-- integration with a third-party movie API
-- persistent caching with H2
-- iterative, test-driven development
 
 ## Testing
 
@@ -145,12 +151,21 @@ The suite covers:
 - TMDB enrichment
 - H2 cache persistence
 
+## Project notes
+
+Some implementation choices are deliberate:
+
+- The app works on the real Letterboxd ZIP export rather than a custom input format.
+- The diary is the center of the analysis, so yearly viewing patterns and year-specific notes are treated as first-class features.
+- TMDB enrichment is optional and constrained for responsiveness.
+- Persistent caching avoids repeating the same third-party lookups across sessions.
+
 ## Roadmap
 
 Possible next steps:
 
-- richer diary heatmap interactions
-- more selective and original narrative insights
-- stronger TMDB-based genre/director storytelling
-- printable/exportable report view
-- deployable online demo
+- richer heatmap interactions
+- additional diary-led insights
+- stronger TMDB-driven genre/director storytelling
+- printable or exportable report view
+- public deployment
