@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year in Review</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v='20260518-year-review-route-v1')}">
+</head>
+<body>
+<main class="page-shell">
+    <header class="masthead">
+        <div>
+            <p class="eyebrow">Year in Review</p>
+            <h1 th:text="${selectedDiaryYear != null ? 'Your ' + selectedDiaryYear + ' in Film' : 'Your Year in Film'}">
+                Your 2024 in Film
+            </h1>
+        </div>
+        <div class="masthead-side">
+            <p class="masthead-copy">
+                A focused yearly view built from your Letterboxd diary, ratings, and watchlist habits.
+            </p>
+            <a class="button-secondary" th:href="@{/summary(year=${selectedDiaryYear})}">Back to dashboard</a>
+        </div>
+    </header>
+
+    <section class="panel detail-card">
+        <div class="section-head">
+            <p class="section-kicker">Preview</p>
+            <h2>Year route foundation</h2>
+        </div>
+
+        <dl class="detail-stats">
+            <div>
+                <dt>Selected year</dt>
+                <dd th:text="${selectedDiaryYear != null ? selectedDiaryYear : 'None'}">2024</dd>
+            </div>
+            <div>
+                <dt>Films logged</dt>
+                <dd th:text="${diaryYearSummary.watchedCount}">0</dd>
+            </div>
+            <div>
+                <dt>Active days</dt>
+                <dd th:text="${diaryYearSummary.activeDays}">0</dd>
+            </div>
+            <div>
+                <dt>Longest streak</dt>
+                <dd th:text="${diaryYearSummary.longestStreak}">0</dd>
+            </div>
+            <div>
+                <dt>Year notes</dt>
+                <dd th:text="${#lists.size(selectedDiaryYearInsights)}">0</dd>
+            </div>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

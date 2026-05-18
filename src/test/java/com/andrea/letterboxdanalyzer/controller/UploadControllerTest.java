@@ -235,6 +235,70 @@ class UploadControllerTest {
                 .andExpect(redirectedUrl("/"));
     }
 
+    @Test
+    void shouldRenderYearInReviewPageWhenDatasetExistsInSession() throws Exception {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "La Haine",
+                                1995,
+                                java.time.LocalDate.of(2024, 2, 10)
+                        ),
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "Heat",
+                                1995,
+                                java.time.LocalDate.of(2025, 1, 5)
+                        )
+                ),
+                List.of(new com.andrea.letterboxdanalyzer.model.RatingEntry("La Haine", 1995, 4.5)),
+                List.of()
+        );
+
+        mockMvc.perform(get("/year-in-review").sessionAttr("dataset", dataset))
+                .andExpect(status().isOk())
+                .andExpect(view().name("year-in-review"))
+                .andExpect(model().attribute("selectedDiaryYear", 2025))
+                .andExpect(model().attributeExists(
+                        "availableDiaryYears",
+                        "diaryYearSummary",
+                        "selectedDiaryYearContext",
+                        "selectedDiaryYearInsights",
+                        "diaryHeatmapWeeks"
+                ));
+    }
+
+    @Test
+    void shouldFallbackToLatestYearForYearInReviewWhenRequestedYearIsInvalid() throws Exception {
+        LetterboxdDataset dataset = new LetterboxdDataset(
+                List.of(
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "La Haine",
+                                1995,
+                                java.time.LocalDate.of(2024, 2, 10)
+                        ),
+                        new com.andrea.letterboxdanalyzer.model.WatchedEntry(
+                                "Heat",
+                                1995,
+                                java.time.LocalDate.of(2025, 1, 5)
+                        )
+                ),
+                List.of(),
+                List.of()
+        );
+
+        mockMvc.perform(get("/year-in-review").param("year", "2018").sessionAttr("dataset", dataset))
+                .andExpect(status().isOk())
+                .andExpect(view().name("year-in-review"))
+                .andExpect(model().attribute("selectedDiaryYear", 2025));
+    }
+
+    @Test
+    void shouldRedirectYearInReviewWhenDatasetIsMissing() throws Exception {
+        mockMvc.perform(get("/year-in-review"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
     private byte[] createZip(Map<String, String> entries) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 

@@ -167,6 +167,48 @@ public class UploadController {
         return "summary";
     }
 
+    @GetMapping("/year-in-review")
+    public String showYearInReviewPage(
+            @RequestParam(name = "year", required = false) Integer selectedYearParam,
+            HttpSession session,
+            Model model
+    ) {
+        LetterboxdDataset dataset = (LetterboxdDataset) session.getAttribute("dataset");
+
+        if (dataset == null) {
+            return "redirect:/";
+        }
+
+        List<Integer> availableDiaryYears = statsService.findAvailableDiaryYears(dataset);
+        Integer selectedDiaryYear = resolveSelectedDiaryYear(selectedYearParam, availableDiaryYears);
+        DiaryYearSummary diaryYearSummary = selectedDiaryYear != null
+                ? statsService.summarizeDiaryYear(dataset, selectedDiaryYear)
+                : new DiaryYearSummary(0, 0, 0, null, 0, 0);
+        Map<Integer, DiaryYearContextView> diaryYearContextData = buildDiaryYearContextData(dataset, availableDiaryYears);
+        Map<Integer, List<Insight>> diaryYearInsightsData = buildDiaryYearInsightsData(dataset, availableDiaryYears);
+        TmdbEnrichmentSummary tmdbSummary = tmdbEnrichmentService.buildSummary(dataset).orElse(null);
+
+        model.addAttribute("availableDiaryYears", availableDiaryYears);
+        model.addAttribute("selectedDiaryYear", selectedDiaryYear);
+        model.addAttribute("diaryYearSummary", diaryYearSummary);
+        model.addAttribute("selectedDiaryYearContext", selectedDiaryYear != null
+                ? diaryYearContextData.get(selectedDiaryYear)
+                : null);
+        model.addAttribute("selectedDiaryYearInsights", selectedDiaryYear != null
+                ? diaryYearInsightsData.getOrDefault(selectedDiaryYear, List.of())
+                : List.of());
+        model.addAttribute("diaryHeatmapWeeks", selectedDiaryYear != null
+                ? buildDiaryHeatmapWeeks(statsService.countWatchedByDateForYear(dataset, selectedDiaryYear), selectedDiaryYear)
+                : List.of());
+        model.addAttribute("seasonalityInsight", insightService.generateSeasonalityInsight(dataset).orElse(null));
+        model.addAttribute("tmdbConfigured", tmdbEnrichmentService.isConfigured());
+        model.addAttribute("tmdbSummary", tmdbSummary);
+        model.addAttribute("tmdbRuntimeSummary", tmdbSummary != null ? formatRuntime(tmdbSummary.getTotalRuntimeMinutes()) : "Unavailable");
+        model.addAttribute("tmdbGenreBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getGenreCounts(), 5) : List.of());
+        model.addAttribute("tmdbDirectorBreakdown", tmdbSummary != null ? formatNamedCounts(tmdbSummary.getDirectorCounts(), 5) : List.of());
+        return "year-in-review";
+    }
+
     private List<Insight> buildCuratedInsights(LetterboxdDataset dataset) {
         List<Insight> curatedInsights = new ArrayList<>();
         insightService.generateWatchlistShameInsight(dataset).ifPresent(curatedInsights::add);
