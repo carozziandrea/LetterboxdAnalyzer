@@ -27,9 +27,11 @@ import java.util.zip.ZipOutputStream;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -186,7 +188,11 @@ class UploadControllerTest {
                 .andExpect(model().attribute("diaryYearInsightsData", allOf(
                         hasEntry(is(2024), hasSize(greaterThan(0))),
                         hasEntry(is(2025), hasSize(greaterThan(0)))
-                )));
+                )))
+                .andExpect(model().attribute("curatedInsights", hasSize(1)))
+                .andExpect(model().attribute("curatedInsights", hasItem(hasProperty("title", is("Best Rated Year")))))
+                .andExpect(model().attribute("curatedInsights", not(hasItem(hasProperty("title", is("Rating Behavior"))))))
+                .andExpect(model().attribute("curatedInsights", not(hasItem(hasProperty("title", is("Viewing Cadence"))))));
     }
 
     @Test

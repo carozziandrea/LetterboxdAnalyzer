@@ -172,8 +172,6 @@ public class UploadController {
         insightService.generateWatchlistShameInsight(dataset).ifPresent(curatedInsights::add);
         insightService.generateWatchlistBacklogInsight(dataset, LocalDate.now()).ifPresent(curatedInsights::add);
         insightService.generateBestRatedYearInsight(dataset).ifPresent(curatedInsights::add);
-        insightService.generateRatingBehaviorInsight(dataset).ifPresent(curatedInsights::add);
-        insightService.generateViewingCadenceInsight(dataset).ifPresent(curatedInsights::add);
         insightService.generateRewatchInsight(dataset).ifPresent(curatedInsights::add);
         return curatedInsights;
     }
