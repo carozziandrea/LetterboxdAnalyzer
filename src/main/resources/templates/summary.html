@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Import Summary</title>
+    <title>Viewing Report</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" th:href="@{/css/app.css(v='20260518-year-notes-v1')}">
+    <link rel="stylesheet" th:href="@{/css/app.css(v='20260520-polish-v1')}">
 </head>
 <body>
 <main class="page-shell">
     <header class="masthead masthead-summary">
         <div>
             <p class="eyebrow">Letterboxd Analyzer</p>
-            <h1>Your viewing report</h1>
+            <h1>Your film report</h1>
         </div>
         <div class="masthead-side">
-            <p class="masthead-copy">A first reading of your export: timelines, seasonal habits, rating texture, and a few personal notes.</p>
+            <p class="masthead-copy">A reading of your export through timelines, seasonal habits, rating texture, and a few notes that make the data feel personal.</p>
             <a class="button-secondary" th:href="@{/}">Upload another export</a>
         </div>
     </header>
@@ -60,7 +60,7 @@
                     </option>
                 </select>
                 <a class="year-review-link" th:href="@{/year-in-review(year=${selectedDiaryYear})}">
-                    Open Year in Review
+                    Open this year in review
                 </a>
             </div>
         </div>
@@ -128,7 +128,7 @@
             <div class="heatmap-year-context">
                 <div class="section-head section-head-compact">
                     <p class="section-kicker">Year context</p>
-                    <h3>How this year felt</h3>
+                    <h3>How the year moved</h3>
                 </div>
 
                 <dl class="heatmap-context-grid">
@@ -194,7 +194,7 @@
             <div class="heatmap-year-notes">
                 <div class="section-head section-head-compact">
                     <p class="section-kicker">Year notes</p>
-                    <h3>What stands out</h3>
+                    <h3>What the year reveals</h3>
                 </div>
 
                 <div class="year-notes-list" id="yearNotesList">
@@ -366,7 +366,7 @@
             <article class="panel detail-card">
                 <div class="section-head">
                     <p class="section-kicker">Rating behavior</p>
-                    <h2>How you rate</h2>
+                    <h2>Your rating shape</h2>
                 </div>
 
                 <dl class="detail-stats">
@@ -390,7 +390,7 @@
             <article class="panel detail-card">
                 <div class="section-head">
                     <p class="section-kicker">Viewing cadence</p>
-                    <h2>How your diary moves</h2>
+                    <h2>Your diary rhythm</h2>
                 </div>
 
                 <dl class="detail-stats">
