@@ -1,5 +1,12 @@
 # Letterboxd Analyzer
 
+![Java 21](https://img.shields.io/badge/Java-21-3a75b0?style=flat-square)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6db33f?style=flat-square)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005f0f?style=flat-square)
+![Maven](https://img.shields.io/badge/Maven-Build-c71a36?style=flat-square)
+![H2](https://img.shields.io/badge/H2-Database-0f7dc2?style=flat-square)
+![Chart.js](https://img.shields.io/badge/Chart.js-4.x-ff6384?style=flat-square)
+
 Letterboxd Analyzer is a Spring Boot web application that turns a real Letterboxd export ZIP into a film report.
 
 It reads the export locally, builds diary-led statistics, surfaces narrative insights, and can optionally enrich part of the dataset with TMDB metadata such as runtime, genres, and directors. TMDB lookups are cached in a persistent H2 database so repeated uploads do not keep re-fetching the same films.
@@ -18,6 +25,19 @@ The application is built around a simple flow:
    - selected-year notes
    - a dedicated `Year in Review` page
 6. Optionally enrich a subset of diary entries with TMDB metadata.
+
+## Screenshots
+
+![Upload page](./docs/upload-page.png)
+*Upload page*
+
+![Summary dashboard](./docs/diary-heatmap.png)
+![Diary heatmap](./docs/stats.png)
+![Year in Review](./docs/stats2.png)
+*Summary dashboard, diary heatmap and selected-year notes*
+
+![Year in Review](./docs/year-in-review.png)
+*Year-in-review page*
 
 ## Main features
 
@@ -77,25 +97,6 @@ The application is built around a simple flow:
 - genres
 - directors
 - persistent H2 cache for fetched metadata
-
-## Screenshots
-
-Placeholders until the UI is fully finalized:
-
-- `[TODO] Upload page`
-- `[TODO] Summary dashboard`
-- `[TODO] Diary heatmap`
-- `[TODO] Year in Review`
-- `[TODO] TMDB enrichment section`
-
-Later, this section can become something like:
-
-```md
-![Upload page](./docs/screenshots/upload-page.png)
-![Summary dashboard](./docs/screenshots/summary-dashboard.png)
-![Diary heatmap](./docs/screenshots/diary-heatmap.png)
-![Year in Review](./docs/screenshots/year-in-review.png)
-```
 
 ## Tech stack
 
@@ -184,12 +185,3 @@ A few implementation choices are intentional:
 - The dashboard and the `Year in Review` serve different purposes:
   - `summary` is exploratory
   - `Year in Review` is more focused and printable
-
-## Roadmap
-
-Possible next steps:
-
-- richer diary-led insights
-- stronger genre/director storytelling from TMDB enrichment
-- further polish for the printable annual report
-- public deployment
